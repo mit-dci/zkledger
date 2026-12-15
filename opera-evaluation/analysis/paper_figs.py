@@ -1021,6 +1021,12 @@ def tab_attacks(R, O):
     fl = atk(R, "V2-32", "A29", "reject_cpu_per_invalid_offer_s")
     if fl:
         O.m("FloodCPU", ms(fl[0]))
+    c30 = atk(R, "V2-32", "A30", "A30.accepted")
+    if c30:
+        O.m("AtkAccThirty", f"{round(c30[0] * c30[3])} of {c30[3]}")
+    ft = atk(R, "V2-32", "A29", "T_auc.median_s")
+    if ft:
+        O.m("FloodTauc", num(ft[0], 0))
     return ttrs
 
 
@@ -1033,7 +1039,7 @@ PHCOL = {"Key registration": RAMP["250"], "Offer": RAMP["350"], "Admission": RAM
          "Round": SLOT[1], "Certificate": SLOT[6]}
 
 
-TTR_GROUPS = {"Offer": ["A03", "A04", "A05", "A06", "A18", "A26", "A28"],
+TTR_GROUPS = {"Offer": ["A03", "A04", "A05", "A06", "A18", "A26"],
               "Proof": ["A07", "A08", "A09", "A10", "A11", "A19", "A20", "A27"],
               "Timeout": ["A17", "A24"],
               "Cert": ["A13", "A14", "A15", "A25"]}
