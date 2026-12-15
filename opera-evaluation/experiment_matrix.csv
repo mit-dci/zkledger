@@ -1,0 +1,352 @@
+config_id,exp,rq,priority,testbed,version,tournament,k,d,w,modulus_bits,B_r,A_max,workload,rtt_ms,jitter_pct,loss_pct,bw_mbps,cores,concurrent,seller_hw,f_malicious_pct,violation,auctions_per_restart,restarts,metrics,output,est_s_per_auction,est_cpu_hours,notes
+E1.1-001,E1.1,RQ1,P1,T1,V1-Ideal,LIN,2,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,1250,1,winner_match,tab:eval-correct,0.5,0.16,"logic test at 1024-bit keys; random d in [1,20], weights, ranges, maps"
+E1.1-002,E1.1,RQ1,P1,T1,V1-Ideal,LIN,4,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,1250,1,winner_match,tab:eval-correct,0.7,0.26,"logic test at 1024-bit keys; random d in [1,20], weights, ranges, maps"
+E1.1-003,E1.1,RQ1,P1,T1,V1-Ideal,LIN,10,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,1250,1,winner_match,tab:eval-correct,1.5,0.53,"logic test at 1024-bit keys; random d in [1,20], weights, ranges, maps"
+E1.1-004,E1.1,RQ1,P1,T1,V1-Ideal,LIN,20,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,1250,1,winner_match,tab:eval-correct,2.9,0.99,"logic test at 1024-bit keys; random d in [1,20], weights, ranges, maps"
+E1.1-005,E1.1,RQ1,P1,T1,V2-Ideal,LIN,2,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,1250,1,winner_match,tab:eval-correct,0.5,0.18,"logic test at 1024-bit keys; random d in [1,20], weights, ranges, maps"
+E1.1-006,E1.1,RQ1,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,1250,1,winner_match,tab:eval-correct,0.8,0.29,"logic test at 1024-bit keys; random d in [1,20], weights, ranges, maps"
+E1.1-007,E1.1,RQ1,P1,T1,V2-Ideal,LIN,10,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,1250,1,winner_match,tab:eval-correct,1.8,0.63,"logic test at 1024-bit keys; random d in [1,20], weights, ranges, maps"
+E1.1-008,E1.1,RQ1,P1,T1,V2-Ideal,LIN,20,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,1250,1,winner_match,tab:eval-correct,3.4,1.19,"logic test at 1024-bit keys; random d in [1,20], weights, ranges, maps"
+E1.1-009,E1.1,RQ1,P1,T1,V1-32,LIN,2,6,32,3072,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,70,1,winner_match,tab:eval-correct,12.6,0.24,full proofs
+E1.1-010,E1.1,RQ1,P1,T1,V1-32,LIN,4,6,32,3072,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,70,1,winner_match,tab:eval-correct,26.3,0.51,full proofs
+E1.1-011,E1.1,RQ1,P1,T1,V1-32,LIN,10,6,32,3072,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,70,1,winner_match,tab:eval-correct,67.4,1.31,full proofs
+E1.1-012,E1.1,RQ1,P1,T1,V2-32,LIN,2,6,32,3072,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,70,1,winner_match,tab:eval-correct,19.4,0.38,full proofs
+E1.1-013,E1.1,RQ1,P1,T1,V2-32,LIN,4,6,32,3072,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,70,1,winner_match,tab:eval-correct,46.7,0.91,full proofs
+E1.1-014,E1.1,RQ1,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,70,1,winner_match,tab:eval-correct,128.6,2.5,full proofs
+E1.1-015,E1.1,RQ1,P1,T1,V3-32,LIN,2,6,32,3072,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,70,1,winner_match,tab:eval-correct,14.1,0.27,full proofs
+E1.1-016,E1.1,RQ1,P1,T1,V3-32,LIN,4,6,32,3072,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,70,1,winner_match,tab:eval-correct,30.8,0.6,full proofs
+E1.1-017,E1.1,RQ1,P1,T1,V3-32,LIN,10,6,32,3072,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,70,1,winner_match,tab:eval-correct,80.9,1.57,full proofs
+E1.2-001,E1.2,RQ1,P1,T1,V1-Ideal,LIN,10,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.5,0.43,
+E1.2-002,E1.2,RQ1,P1,T1,V2-Ideal,LIN,10,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.8,0.5,
+E1.2-003,E1.2,RQ1,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,20,1,winner_match,tab:eval-correct,128.6,0.71,
+E1.2-004,E1.2,RQ1,P1,T1,V1-Ideal,LIN,10,6,32,1024,1000,8,normal,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.5,0.43,
+E1.2-005,E1.2,RQ1,P1,T1,V2-Ideal,LIN,10,6,32,1024,1000,8,normal,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.8,0.5,
+E1.2-006,E1.2,RQ1,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,normal,0.3,0,0,10000,2,1,x86,0,,20,1,winner_match,tab:eval-correct,128.6,0.71,
+E1.2-007,E1.2,RQ1,P1,T1,V1-Ideal,LIN,10,6,32,1024,1000,8,skewed,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.5,0.43,
+E1.2-008,E1.2,RQ1,P1,T1,V2-Ideal,LIN,10,6,32,1024,1000,8,skewed,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.8,0.5,
+E1.2-009,E1.2,RQ1,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,skewed,0.3,0,0,10000,2,1,x86,0,,20,1,winner_match,tab:eval-correct,128.6,0.71,
+E1.2-010,E1.2,RQ1,P1,T1,V1-Ideal,LIN,10,6,32,1024,1000,8,clustered,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.5,0.43,
+E1.2-011,E1.2,RQ1,P1,T1,V2-Ideal,LIN,10,6,32,1024,1000,8,clustered,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.8,0.5,
+E1.2-012,E1.2,RQ1,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,clustered,0.3,0,0,10000,2,1,x86,0,,20,1,winner_match,tab:eval-correct,128.6,0.71,
+E1.2-013,E1.2,RQ1,P1,T1,V1-Ideal,LIN,10,6,32,1024,1000,8,correlated,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.5,0.43,
+E1.2-014,E1.2,RQ1,P1,T1,V2-Ideal,LIN,10,6,32,1024,1000,8,correlated,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.8,0.5,
+E1.2-015,E1.2,RQ1,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,correlated,0.3,0,0,10000,2,1,x86,0,,20,1,winner_match,tab:eval-correct,128.6,0.71,
+E1.2-016,E1.2,RQ1,P1,T1,V1-Ideal,LIN,10,6,32,1024,1000,8,trace,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.5,0.43,
+E1.2-017,E1.2,RQ1,P1,T1,V2-Ideal,LIN,10,6,32,1024,1000,8,trace,0.3,0,0,10000,2,1,x86,0,,1000,1,winner_match,tab:eval-correct,1.8,0.5,
+E1.2-018,E1.2,RQ1,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,trace,0.3,0,0,10000,2,1,x86,0,,20,1,winner_match,tab:eval-correct,128.6,0.71,
+E1.3-001,E1.3,RQ1,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,10000,1,relation_holds,tab:eval-correct,0.8,2.3,metamorphic M1; logic test at 1024-bit keys
+E1.3-002,E1.3,RQ1,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,10000,1,relation_holds,tab:eval-correct,0.8,2.3,metamorphic M2; logic test at 1024-bit keys
+E1.3-003,E1.3,RQ1,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,10000,1,relation_holds,tab:eval-correct,0.8,2.3,metamorphic M3; logic test at 1024-bit keys
+E1.3-004,E1.3,RQ1,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,10000,1,relation_holds,tab:eval-correct,0.8,2.3,metamorphic M4; logic test at 1024-bit keys
+E1.3-005,E1.3,RQ1,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,10000,1,relation_holds,tab:eval-correct,0.8,2.3,metamorphic M5; logic test at 1024-bit keys
+E1.4-001,E1.4,RQ1,P1,T1,V1-32,LIN,4,6,32,3072,1000,8,boundary,0.3,0,0,10000,2,1,x86,0,,50,1,winner_match|setup_reject,tab:eval-correct,26.3,0.36,"k in {0,1,2}, S=0, S=B_r, x=M, all-equal, w=w_min and w_min-1"
+E1.4-002,E1.4,RQ1,P1,T1,V2-32,LIN,4,6,32,3072,1000,8,boundary,0.3,0,0,10000,2,1,x86,0,,50,1,winner_match|setup_reject,tab:eval-correct,46.7,0.65,"k in {0,1,2}, S=0, S=B_r, x=M, all-equal, w=w_min and w_min-1"
+E1.4-003,E1.4,RQ1,P1,T1,V3-32,LIN,4,6,32,3072,1000,8,boundary,0.3,0,0,10000,2,1,x86,0,,50,1,winner_match|setup_reject,tab:eval-correct,30.8,0.43,"k in {0,1,2}, S=0, S=B_r, x=M, all-equal, w=w_min and w_min-1"
+E1.5-001,E1.5,RQ1,P2,T1,V2-Ideal,BKT,20,6,32,1024,1000,8,random-policy,0.3,0,0,10000,2,1,x86,0,,200,1,winner_match,tab:eval-correct,2.9,0.16,
+E1.6-001,E1.6,RQ1,P1,T5,analytic,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,4000,1,agreement|regret|ties,"tab:eval-fidelity,fig:eval-fidelity",0.0,0.0,done: analysis/opera_analytic.py
+E2.1-001,E2.1,RQ2,P1,T1,V0,LIN,2,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",0.1,0.0,
+E2.1-002,E2.1,RQ2,P1,T1,V0,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",0.1,0.0,
+E2.1-003,E2.1,RQ2,P1,T1,V0,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",0.1,0.0,
+E2.1-004,E2.1,RQ2,P1,T1,V0,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",0.1,0.0,
+E2.1-005,E2.1,RQ2,P1,T1,V0,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",0.1,0.0,
+E2.1-006,E2.1,RQ2,P1,T1,V0,LIN,100,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",0.1,0.0,
+E2.1-007,E2.1,RQ2,P1,T1,V1-16,LIN,2,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",12.6,0.17,
+E2.1-008,E2.1,RQ2,P1,T1,V1-16,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",26.3,0.36,
+E2.1-009,E2.1,RQ2,P1,T1,V1-16,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",67.4,0.94,
+E2.1-010,E2.1,RQ2,P1,T1,V1-16,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",135.9,1.89,
+E2.1-011,E2.1,RQ2,P1,T1,V1-16,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",341.4,1.42,
+E2.1-012,E2.1,RQ2,P1,T1,V1-16,LIN,100,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",683.9,2.85,
+E2.1-013,E2.1,RQ2,P1,T1,V1-32,LIN,2,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",12.6,0.17,
+E2.1-014,E2.1,RQ2,P1,T1,V1-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",26.3,0.36,
+E2.1-015,E2.1,RQ2,P1,T1,V1-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",67.4,0.94,
+E2.1-016,E2.1,RQ2,P1,T1,V1-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",135.9,1.89,
+E2.1-017,E2.1,RQ2,P1,T1,V1-32,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",341.4,1.42,
+E2.1-018,E2.1,RQ2,P1,T1,V1-32,LIN,100,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",683.9,2.85,
+E2.1-019,E2.1,RQ2,P1,T1,V2-32,LIN,2,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",19.4,0.27,
+E2.1-020,E2.1,RQ2,P1,T1,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",46.7,0.65,
+E2.1-021,E2.1,RQ2,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",128.6,1.79,
+E2.1-022,E2.1,RQ2,P1,T1,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",265.1,11.04,
+E2.1-023,E2.1,RQ2,P1,T1,V2-32,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",674.6,2.81,
+E2.1-024,E2.1,RQ2,P1,T1,V2-32,LIN,100,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",1357.1,5.65,
+E2.1-025,E2.1,RQ2,P1,T1,V3-32,LIN,2,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",14.1,0.2,
+E2.1-026,E2.1,RQ2,P1,T1,V3-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",30.8,0.43,
+E2.1-027,E2.1,RQ2,P1,T1,V3-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",80.9,1.12,
+E2.1-028,E2.1,RQ2,P1,T1,V3-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",164.4,2.28,
+E2.1-029,E2.1,RQ2,P1,T1,V3-32,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",414.9,1.73,
+E2.1-030,E2.1,RQ2,P1,T1,V3-32,LIN,100,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|phase spans|cpu|rss|traffic|energy,"fig:eval-scale(a),tab:eval-latency,fig:eval-cdf",832.4,3.47,
+E2.1-031,E2.1,RQ2,P1,T1,V2-32,LIN,200,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,3,1,T_auc|phase spans,eq:eval-model (hold-out),2722.2,2.27,held-out cost-model validation
+E2.2-001,E2.2,RQ2,P1,T1,V1-32,LIN,10,1,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),55.2,0.77,
+E2.2-002,E2.2,RQ2,P1,T1,V1-32,LIN,10,3,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),60.1,0.83,
+E2.2-003,E2.2,RQ2,P1,T1,V1-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),67.4,0.94,
+E2.2-004,E2.2,RQ2,P1,T1,V1-32,LIN,10,12,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),81.9,1.14,
+E2.2-005,E2.2,RQ2,P1,T1,V1-32,LIN,10,20,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),101.4,1.41,
+E2.2-006,E2.2,RQ2,P1,T1,V2-32,LIN,10,1,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),116.4,1.62,
+E2.2-007,E2.2,RQ2,P1,T1,V2-32,LIN,10,3,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),121.3,1.68,
+E2.2-008,E2.2,RQ2,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),128.6,1.79,
+E2.2-009,E2.2,RQ2,P1,T1,V2-32,LIN,10,12,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),143.1,1.99,
+E2.2-010,E2.2,RQ2,P1,T1,V2-32,LIN,10,20,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),162.6,2.26,
+E2.2-011,E2.2,RQ2,P1,T1,V3-32,LIN,10,1,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),68.7,0.95,
+E2.2-012,E2.2,RQ2,P1,T1,V3-32,LIN,10,3,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),73.6,1.02,
+E2.2-013,E2.2,RQ2,P1,T1,V3-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),80.9,1.12,
+E2.2-014,E2.2,RQ2,P1,T1,V3-32,LIN,10,12,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),95.4,1.33,
+E2.2-015,E2.2,RQ2,P1,T1,V3-32,LIN,10,20,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(b),114.9,1.6,
+E2.3-001,E2.3,RQ2,P2,T1,V1-14,LIN,10,6,14,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),54.4,0.76,
+E2.3-002,E2.3,RQ2,P2,T1,V1-16,LIN,10,6,16,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),55.8,0.78,
+E2.3-003,E2.3,RQ2,P2,T1,V1-24,LIN,10,6,24,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),61.6,0.86,
+E2.3-004,E2.3,RQ2,P2,T1,V1-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),67.4,0.94,
+E2.3-005,E2.3,RQ2,P2,T1,V1-48,LIN,10,6,48,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),78.9,1.1,
+E2.3-006,E2.3,RQ2,P2,T1,V1-64,LIN,10,6,64,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),90.4,1.26,
+E2.3-007,E2.3,RQ2,P2,T1,V2-14,LIN,10,6,14,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),115.6,1.61,
+E2.3-008,E2.3,RQ2,P2,T1,V2-16,LIN,10,6,16,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),117.0,1.63,
+E2.3-009,E2.3,RQ2,P2,T1,V2-24,LIN,10,6,24,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),122.8,1.71,
+E2.3-010,E2.3,RQ2,P2,T1,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),128.6,1.79,
+E2.3-011,E2.3,RQ2,P2,T1,V2-48,LIN,10,6,48,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),140.1,1.95,
+E2.3-012,E2.3,RQ2,P2,T1,V2-64,LIN,10,6,64,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),151.6,2.11,
+E2.3-013,E2.3,RQ2,P2,T1,V3-14,LIN,10,6,14,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),67.9,0.94,
+E2.3-014,E2.3,RQ2,P2,T1,V3-16,LIN,10,6,16,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),69.3,0.96,
+E2.3-015,E2.3,RQ2,P2,T1,V3-24,LIN,10,6,24,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),75.1,1.04,
+E2.3-016,E2.3,RQ2,P2,T1,V3-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),80.9,1.12,
+E2.3-017,E2.3,RQ2,P2,T1,V3-48,LIN,10,6,48,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),92.4,1.28,
+E2.3-018,E2.3,RQ2,P2,T1,V3-64,LIN,10,6,64,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(c),103.9,1.44,
+E2.4-001,E2.4,RQ2,P2,T1,V1-32,LIN,10,6,32,2048,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),22.2,0.31,
+E2.4-002,E2.4,RQ2,P2,T1,V1-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),67.4,0.94,
+E2.4-003,E2.4,RQ2,P2,T1,V1-32,LIN,10,6,32,4096,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),159.6,2.22,
+E2.4-004,E2.4,RQ2,P2,T1,V2-32,LIN,10,6,32,2048,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),42.4,0.59,
+E2.4-005,E2.4,RQ2,P2,T1,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),128.6,1.79,
+E2.4-006,E2.4,RQ2,P2,T1,V2-32,LIN,10,6,32,4096,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),304.7,4.23,
+E2.4-007,E2.4,RQ2,P2,T1,V3-32,LIN,10,6,32,2048,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),26.7,0.37,
+E2.4-008,E2.4,RQ2,P2,T1,V3-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),80.9,1.12,
+E2.4-009,E2.4,RQ2,P2,T1,V3-32,LIN,10,6,32,4096,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),191.6,2.66,
+E2.4-010,E2.4,RQ2,P2,T1,V2-P,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,T_auc|phase spans,fig:eval-scale(d),15.0,0.21,"prime-order backend, outside Thm 1"
+E3.1-001,E3.1,RQ3,P1,T1,micro,LIN,20,6,32,2048,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1000,1,gen_ms|verify_ms|size_B,tab:eval-micro,0.5,0.14,"exp, multiexp, pairing, BSGS, Pedersen, keygen, all proofs, certificate"
+E3.1-002,E3.1,RQ3,P1,T1,micro,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1000,1,gen_ms|verify_ms|size_B,tab:eval-micro,0.5,0.14,"exp, multiexp, pairing, BSGS, Pedersen, keygen, all proofs, certificate"
+E3.2-001,E3.2,RQ3,P1,T1,V1-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,round sub-phase spans,fig:eval-phase,67.4,0.94,
+E3.2-002,E3.2,RQ3,P1,T1,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,round sub-phase spans,fig:eval-phase,128.6,1.79,
+E3.2-003,E3.2,RQ3,P1,T1,V2/-tok,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,round sub-phase spans,fig:eval-phase,110.6,1.54,
+E3.2-004,E3.2,RQ3,P1,T1,V2/-xk,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,round sub-phase spans,fig:eval-phase,110.6,1.54,
+E3.2-005,E3.2,RQ3,P1,T1,V2/-in,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,round sub-phase spans,fig:eval-phase,110.6,1.54,
+E3.2-006,E3.2,RQ3,P1,T1,V3-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,round sub-phase spans,fig:eval-phase,80.9,1.12,
+E3.3-001,E3.3,RQ3,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,5,per-party cpu|rss|traffic,tab:eval-party,265.1,11.04,one process per party
+E4.1-001,E4.1,RQ4,P1,T2,V2-32,LIN,4,6,32,2048,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,1,bytes per message type,tab:eval-msg,15.4,0.02,
+E4.1-002,E4.1,RQ4,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,1,bytes per message type,tab:eval-msg,46.7,0.06,
+E4.1-003,E4.1,RQ4,P1,T2,V2-32,LIN,4,20,32,2048,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,1,bytes per message type,tab:eval-msg,20.5,0.03,
+E4.1-004,E4.1,RQ4,P1,T2,V2-32,LIN,4,20,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,1,bytes per message type,tab:eval-msg,62.2,0.09,
+E4.1-005,E4.1,RQ4,P1,T2,V3-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,1,flights per round E,fig:eval-comm,30.8,0.04,
+E4.2-001,E4.2,RQ4,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10,2,1,x86,0,,5,3,T_auc,"fig:eval-comm,text",128.6,0.54,
+E4.2-002,E4.2,RQ4,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,100,2,1,x86,0,,5,3,T_auc,"fig:eval-comm,text",128.6,0.54,
+E4.2-003,E4.2,RQ4,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,1000,2,1,x86,0,,5,3,T_auc,"fig:eval-comm,text",128.6,0.54,
+E4.2-004,E4.2,RQ4,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc,"fig:eval-comm,text",128.6,0.54,
+E5.1-001,E5.1,RQ5,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),46.7,0.19,
+E5.1-002,E5.1,RQ5,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,1,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),46.7,0.19,
+E5.1-003,E5.1,RQ5,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,10,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),46.7,0.19,
+E5.1-004,E5.1,RQ5,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),47.0,0.2,
+E5.1-005,E5.1,RQ5,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,100,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),47.4,0.2,
+E5.1-006,E5.1,RQ5,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,200,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),48.1,0.2,
+E5.1-007,E5.1,RQ5,P1,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),128.6,0.54,
+E5.1-008,E5.1,RQ5,P1,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,1,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),128.6,0.54,
+E5.1-009,E5.1,RQ5,P1,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,10,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),128.8,0.54,
+E5.1-010,E5.1,RQ5,P1,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),129.7,0.54,
+E5.1-011,E5.1,RQ5,P1,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,100,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),130.8,0.54,
+E5.1-012,E5.1,RQ5,P1,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,200,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),133.0,0.55,
+E5.1-013,E5.1,RQ5,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),265.1,1.1,
+E5.1-014,E5.1,RQ5,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,1,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),265.1,1.1,
+E5.1-015,E5.1,RQ5,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,10,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),265.5,1.11,
+E5.1-016,E5.1,RQ5,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),267.4,1.11,
+E5.1-017,E5.1,RQ5,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,100,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),269.8,1.12,
+E5.1-018,E5.1,RQ5,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,200,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),274.6,1.14,
+E5.1-019,E5.1,RQ5,P1,T2,V2-32,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),674.6,2.81,
+E5.1-020,E5.1,RQ5,P1,T2,V2-32,LIN,50,6,32,3072,1000,8,uniform,1,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),674.7,2.81,
+E5.1-021,E5.1,RQ5,P1,T2,V2-32,LIN,50,6,32,3072,1000,8,uniform,10,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),675.8,2.82,
+E5.1-022,E5.1,RQ5,P1,T2,V2-32,LIN,50,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),680.7,2.84,
+E5.1-023,E5.1,RQ5,P1,T2,V2-32,LIN,50,6,32,3072,1000,8,uniform,100,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),686.8,2.86,
+E5.1-024,E5.1,RQ5,P1,T2,V2-32,LIN,50,6,32,3072,1000,8,uniform,200,0,0,10000,2,1,x86,0,,5,3,T_auc|delta_T_RTT|flights,fig:eval-net(a),699.0,2.91,
+E5.2-001,E5.2,RQ5,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,10,5,p50|p99 T_auc|timeouts,fig:eval-net(b),267.4,3.71,
+E5.2-002,E5.2,RQ5,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,50,0,0.1,10000,2,1,x86,0,,10,5,p50|p99 T_auc|timeouts,fig:eval-net(b),267.4,3.71,
+E5.2-003,E5.2,RQ5,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,50,0,1,10000,2,1,x86,0,,10,5,p50|p99 T_auc|timeouts,fig:eval-net(b),267.4,3.71,
+E5.2-004,E5.2,RQ5,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,50,10,0,10000,2,1,x86,0,,10,5,p50|p99 T_auc|timeouts,fig:eval-net(b),267.4,3.71,
+E5.2-005,E5.2,RQ5,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,50,10,0.1,10000,2,1,x86,0,,10,5,p50|p99 T_auc|timeouts,fig:eval-net(b),267.4,3.71,
+E5.2-006,E5.2,RQ5,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,50,10,1,10000,2,1,x86,0,,10,5,p50|p99 T_auc|timeouts,fig:eval-net(b),267.4,3.71,
+E5.3-001,E5.3,RQ5,P2,T3,V2-32,LIN,10,6,32,3072,1000,8,uniform,150,0,0,10000,2,1,x86,0,,10,5,T_auc|RTT matrix,fig:eval-net(b) markers,131.9,1.83,five regions; rtt_ms is nominal
+E5.3-002,E5.3,RQ5,P2,T3,V2-32,LIN,20,6,32,3072,1000,8,uniform,150,0,0,10000,2,1,x86,0,,10,5,T_auc|RTT matrix,fig:eval-net(b) markers,272.2,3.78,five regions; rtt_ms is nominal
+E5.4-001,E5.4,RQ5,P2,T2,V2-32,BKT,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",35.1,0.15,
+E5.4-002,E5.4,RQ5,P2,T2,V2-32,BKT,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",35.3,0.15,
+E5.4-003,E5.4,RQ5,P2,T2,V2-32,BKT,4,6,32,3072,1000,8,uniform,100,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",35.6,0.15,
+E5.4-004,E5.4,RQ5,P2,T2,V2-32,BKT,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",70.8,0.29,
+E5.4-005,E5.4,RQ5,P2,T2,V2-32,BKT,10,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",71.2,0.3,
+E5.4-006,E5.4,RQ5,P2,T2,V2-32,BKT,10,6,32,3072,1000,8,uniform,100,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",71.8,0.3,
+E5.4-007,E5.4,RQ5,P2,T2,V2-32,BKT,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",103.2,0.43,
+E5.4-008,E5.4,RQ5,P2,T2,V2-32,BKT,20,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",103.8,0.43,
+E5.4-009,E5.4,RQ5,P2,T2,V2-32,BKT,20,6,32,3072,1000,8,uniform,100,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",104.5,0.44,
+E5.4-010,E5.4,RQ5,P2,T2,V2-32,BKT,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",177.5,0.74,
+E5.4-011,E5.4,RQ5,P2,T2,V2-32,BKT,50,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",178.2,0.74,
+E5.4-012,E5.4,RQ5,P2,T2,V2-32,BKT,50,6,32,3072,1000,8,uniform,100,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",179.0,0.75,
+E5.4-013,E5.4,RQ5,P2,T2,V2-32,BKT,100,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",293.5,1.22,
+E5.4-014,E5.4,RQ5,P2,T2,V2-32,BKT,100,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",294.4,1.23,
+E5.4-015,E5.4,RQ5,P2,T2,V2-32,BKT,100,6,32,3072,1000,8,uniform,100,0,0,10000,2,1,x86,0,,5,3,T_auc,"tab:eval-netmodel,text",295.3,1.23,
+E6.1-001,E6.1,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1,3,throughput|p95|auc cpu,fig:eval-throughput(a),128.6,0.11,3 batches of c concurrent auctions
+E6.1-002,E6.1,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,2,x86,0,,1,3,throughput|p95|auc cpu,fig:eval-throughput(a),147.8,0.25,3 batches of c concurrent auctions
+E6.1-003,E6.1,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,4,x86,0,,1,3,throughput|p95|auc cpu,fig:eval-throughput(a),186.4,0.62,3 batches of c concurrent auctions
+E6.1-004,E6.1,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,8,x86,0,,1,3,throughput|p95|auc cpu,fig:eval-throughput(a),263.5,1.76,3 batches of c concurrent auctions
+E6.1-005,E6.1,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,16,x86,0,,1,3,throughput|p95|auc cpu,fig:eval-throughput(a),417.8,5.57,3 batches of c concurrent auctions
+E6.1-006,E6.1,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,32,x86,0,,1,3,throughput|p95|auc cpu,fig:eval-throughput(a),726.3,19.37,3 batches of c concurrent auctions
+E6.2-001,E6.2,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,1,1,x86,0,,5,3,speedup per phase,fig:eval-throughput(b),128.6,0.54,
+E6.2-002,E6.2,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,speedup per phase,fig:eval-throughput(b),128.6,0.54,
+E6.2-003,E6.2,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,4,1,x86,0,,5,3,speedup per phase,fig:eval-throughput(b),128.6,0.54,
+E6.2-004,E6.2,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,8,1,x86,0,,5,3,speedup per phase,fig:eval-throughput(b),128.6,0.54,
+E6.2-005,E6.2,RQ6,P2,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,16,1,x86,0,,5,3,speedup per phase,fig:eval-throughput(b),128.6,0.54,
+E6.3-001,E6.3,RQ6,P3,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,seller round time,text,128.6,0.54,one seller set shared by m auctions
+E6.3-002,E6.3,RQ6,P3,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,2,x86,0,,5,3,seller round time,text,147.8,1.23,one seller set shared by m auctions
+E6.3-003,E6.3,RQ6,P3,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,4,x86,0,,5,3,seller round time,text,186.4,3.11,one seller set shared by m auctions
+E6.3-004,E6.3,RQ6,P3,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,6,x86,0,,5,3,seller round time,text,225.0,5.62,one seller set shared by m auctions
+E6.4-001,E6.4,RQ6,P3,T4,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,arm64,0,,5,3,seller cpu|rss|energy,tab:eval-resource,321.4,1.34,
+E6.5-001,E6.5,RQ6,P2,T1,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,5,RAPL energy|cost,tab:eval-resource,265.1,3.68,can share runs with E2.1 if RAPL is enabled
+E7.1-001,E7.1,RQ7,P1,T1,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,chain verify|cert gen|cert verify|cert size,tab:eval-verify,265.1,1.1,reuse E2.1 runs; listed for traceability
+E7.1-002,E7.1,RQ7,P1,T1,V2-32,LIN,100,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,chain verify|cert gen|cert verify|cert size,tab:eval-verify,1357.1,5.65,reuse E2.1 runs; listed for traceability
+E7.2-001,E7.2,RQ7,P1,T1,micro,LIN,20,6,32,2048,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,100,1,keygen|validity proof gen/verify,"tab:eval-micro,tab:eval-verify",8.0,0.22,
+E7.2-002,E7.2,RQ7,P1,T1,micro,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,100,1,keygen|validity proof gen/verify,"tab:eval-micro,tab:eval-verify",8.0,0.22,
+E7.2-003,E7.2,RQ7,P1,T1,micro,LIN,20,6,32,4096,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,100,1,keygen|validity proof gen/verify,"tab:eval-micro,tab:eval-verify",8.0,0.22,
+E7.3-001,E7.3,RQ7,P2,T1,micro,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,1,setup per auction,tab:eval-verify,6.0,0.02,auctions per setup = 1
+E7.3-002,E7.3,RQ7,P2,T1,micro,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,1,setup per auction,tab:eval-verify,6.0,0.02,auctions per setup = 10
+E7.3-003,E7.3,RQ7,P2,T1,micro,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,1,setup per auction,tab:eval-verify,6.0,0.02,auctions per setup = 100
+E7.3-004,E7.3,RQ7,P2,T1,micro,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,10,1,setup per auction,tab:eval-verify,6.0,0.02,auctions per setup = 1000
+E8.1-001,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A01,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-002,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A01,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-003,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A02,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-004,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A02,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-005,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A03,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-006,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A03,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-007,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A04,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-008,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A04,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-009,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A05,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-010,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A05,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-011,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A06,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-012,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A06,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-013,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A07,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-014,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A07,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-015,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A08,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-016,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A08,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-017,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A09,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-018,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A09,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-019,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A10,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-020,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A10,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-021,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A11,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-022,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A11,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-023,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A12,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-024,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A12,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-025,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A13,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-026,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A13,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-027,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A14,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-028,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A14,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-029,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A15,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-030,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A15,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-031,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A16,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-032,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A16,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-033,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A17,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-034,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A17,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-035,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A18,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-036,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A18,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-037,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A19,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-038,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A19,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-039,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A20,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-040,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A20,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-041,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A21,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-042,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A21,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-043,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A22,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-044,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A22,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-045,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A23,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-046,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A23,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-047,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A24,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-048,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A24,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-049,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A25,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-050,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A25,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-051,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A26,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-052,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A26,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-053,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A27,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-054,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A27,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-055,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A28,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-056,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A28,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-057,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A29,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-058,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A29,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.1-059,E8.1,RQ8,P1,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A30,50,1,rejected|attributed|TTR|waste,tab:eval-attacks,46.7,0.65,detection at k=4
+E8.1-060,E8.1,RQ8,P1,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,A30,5,1,TTR|waste,tab:eval-attacks,265.1,0.37,time to rejection at k=20
+E8.2-001,E8.2,RQ8,P2,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,200,1,false rejections|timeouts,fig:eval-robust(a),47.0,2.61,benign profile loss1
+E8.2-002,E8.2,RQ8,P2,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,200,1,false rejections|timeouts,fig:eval-robust(a),47.0,2.61,benign profile jitter10
+E8.2-003,E8.2,RQ8,P2,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,200,1,false rejections|timeouts,fig:eval-robust(a),47.0,2.61,benign profile skew2s
+E8.2-004,E8.2,RQ8,P2,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,200,1,false rejections|timeouts,fig:eval-robust(a),47.0,2.61,benign profile restart
+E8.2-005,E8.2,RQ8,P2,T2,V2-32,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,200,1,false rejections|timeouts,fig:eval-robust(a),47.0,2.61,benign profile arm-seller
+E8.3-001,E8.3,RQ8,P3,T1,fuzz,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1,1,execs|coverage|crashes,text,86400.0,24.0,go test -fuzz on decoders/verifiers
+E8.4-001,E8.4,RQ8,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,completion time|reruns,fig:eval-robust(b),265.1,1.1,
+E8.4-002,E8.4,RQ8,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,5,,5,3,completion time|reruns,fig:eval-robust(b),265.1,1.1,
+E8.4-003,E8.4,RQ8,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,10,,5,3,completion time|reruns,fig:eval-robust(b),265.1,1.1,
+E8.4-004,E8.4,RQ8,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,25,,5,3,completion time|reruns,fig:eval-robust(b),265.1,1.1,
+E8.4-005,E8.4,RQ8,P2,T2,V2-32,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,50,,5,3,completion time|reruns,fig:eval-robust(b),265.1,1.1,
+E9.1-001,E9.1,RQ9,P1,T5,analytic,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1,1,bits|pairs|N_rec|I(S;v),"tab:eval-leak-tour,fig:eval-leak-single,fig:eval-leak-repeated,fig:eval-binsearch,tab:eval-affine,fig:eval-affine",60.0,0.02,done: analysis/opera_analytic.py
+E9.2-001,E9.2,RQ9,P2,T1,V2-32,LIN,2,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,1,size variance per message type,text (e1),19.4,10.75,
+E9.3-001,E9.3,RQ9,P1,T1,round-micro,LIN,2,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5000,1,timing MI (early-exit vs constant-time),text (e2),1.0,1.39,round step in isolation; confirm with 500 end-to-end rounds
+E9.3-002,E9.3,RQ9,P1,T2,V2-32,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,60,1,timing MI end to end,text (e2),128.6,2.14,9 rounds per auction -> ~540 rounds
+E9.4-001,E9.4,RQ9,P2,T1,V2-32,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,500,2,distinguisher AUC,text (e3),46.7,12.96,two input distributions with equal leakage
+E10.1-001,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman50 L=2; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-002,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman50 L=3; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-003,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman50 L=4; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-004,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman50 L=6; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-005,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman50 L=8; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-006,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman100 L=2; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-007,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman100 L=3; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-008,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman100 L=4; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-009,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman100 L=6; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-010,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman100 L=8; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-011,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman200 L=2; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-012,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman200 L=3; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-013,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman200 L=4; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-014,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman200 L=6; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-015,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=waxman200 L=8; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-016,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-A L=2; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-017,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-A L=3; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-018,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-A L=4; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-019,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-A L=6; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-020,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-A L=8; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-021,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-B L=2; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-022,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-B L=3; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-023,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-B L=4; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-024,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-B L=6; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E10.1-025,E10.1,RQ10,P1,T5,sim,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,2000,5,AR|FR|reruns|T_dec|SLA|PoP|bits,"fig:eval-chain,tab:eval-chain",0.1,0.14,topology=zoo-B L=8; load sweep 0.25-2x; M0/M1/M2/OPT/GREEDY/TTP/RAND
+E11.1-001,E11.1,RQ11,P1,T2,PPAS-TTP,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,1.0,0.0,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-002,E11.1,RQ11,P1,T2,PPAS-TTP,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,1.5,0.01,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-003,E11.1,RQ11,P1,T2,PPAS-TTP,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,2.5,0.01,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-004,E11.1,RQ11,P1,T2,PPAS-TTP,LIN,10,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,3.8,0.02,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-005,E11.1,RQ11,P1,T2,PPAS-TTP,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,5.0,0.02,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-006,E11.1,RQ11,P1,T2,PPAS-TTP,LIN,20,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,7.5,0.03,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-007,E11.1,RQ11,P1,T2,PPAS-TTP,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,12.5,0.05,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-008,E11.1,RQ11,P1,T2,PPAS-TTP,LIN,50,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,18.8,0.08,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-009,E11.1,RQ11,P1,T2,MP-SPDZ-sh,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,1.6,0.01,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-010,E11.1,RQ11,P1,T2,MP-SPDZ-sh,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,2.1,0.01,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-011,E11.1,RQ11,P1,T2,MP-SPDZ-sh,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,4.0,0.02,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-012,E11.1,RQ11,P1,T2,MP-SPDZ-sh,LIN,10,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,5.2,0.02,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-013,E11.1,RQ11,P1,T2,MP-SPDZ-sh,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,8.0,0.03,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-014,E11.1,RQ11,P1,T2,MP-SPDZ-sh,LIN,20,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,10.5,0.04,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-015,E11.1,RQ11,P1,T2,MP-SPDZ-sh,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,20.0,0.08,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-016,E11.1,RQ11,P1,T2,MP-SPDZ-sh,LIN,50,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,26.2,0.11,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-017,E11.1,RQ11,P2,T2,MP-SPDZ-mal,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,12.0,0.05,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-018,E11.1,RQ11,P2,T2,MP-SPDZ-mal,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,12.5,0.05,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-019,E11.1,RQ11,P2,T2,MP-SPDZ-mal,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,30.0,0.13,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-020,E11.1,RQ11,P2,T2,MP-SPDZ-mal,LIN,10,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,31.2,0.13,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-021,E11.1,RQ11,P2,T2,MP-SPDZ-mal,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,60.0,0.25,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-022,E11.1,RQ11,P2,T2,MP-SPDZ-mal,LIN,20,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,62.5,0.26,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-023,E11.1,RQ11,P2,T2,MP-SPDZ-mal,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,150.0,0.63,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-024,E11.1,RQ11,P2,T2,MP-SPDZ-mal,LIN,50,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,156.2,0.65,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-025,E11.1,RQ11,P1,T2,2PC-ABY,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,0.8,0.0,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-026,E11.1,RQ11,P1,T2,2PC-ABY,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,1.3,0.01,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-027,E11.1,RQ11,P1,T2,2PC-ABY,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,2.0,0.01,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-028,E11.1,RQ11,P1,T2,2PC-ABY,LIN,10,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,3.2,0.01,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-029,E11.1,RQ11,P1,T2,2PC-ABY,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,4.0,0.02,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-030,E11.1,RQ11,P1,T2,2PC-ABY,LIN,20,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,6.5,0.03,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-031,E11.1,RQ11,P1,T2,2PC-ABY,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,10.0,0.04,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-032,E11.1,RQ11,P1,T2,2PC-ABY,LIN,50,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,16.2,0.07,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-033,E11.1,RQ11,P1,T2,ThFHE-Lattigo,LIN,4,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,3.0,0.01,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-034,E11.1,RQ11,P1,T2,ThFHE-Lattigo,LIN,4,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,3.5,0.01,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-035,E11.1,RQ11,P1,T2,ThFHE-Lattigo,LIN,10,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,7.5,0.03,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-036,E11.1,RQ11,P1,T2,ThFHE-Lattigo,LIN,10,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,8.8,0.04,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-037,E11.1,RQ11,P1,T2,ThFHE-Lattigo,LIN,20,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,15.0,0.06,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-038,E11.1,RQ11,P1,T2,ThFHE-Lattigo,LIN,20,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,17.5,0.07,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-039,E11.1,RQ11,P1,T2,ThFHE-Lattigo,LIN,50,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,37.5,0.16,"same task: argmax of k weighted scores, d=6, 128-bit"
+E11.1-040,E11.1,RQ11,P1,T2,ThFHE-Lattigo,LIN,50,6,32,3072,1000,8,uniform,50,0,0,10000,2,1,x86,0,,5,3,T|bytes|rounds,tab:eval-baselines,43.8,0.18,"same task: argmax of k weighted scores, d=6, 128-bit"
