@@ -1,0 +1,6 @@
+config_id,exp,rq,priority,testbed,version,tournament,k,d,w,modulus_bits,B_r,A_max,workload,rtt_ms,jitter_pct,loss_pct,bw_mbps,cores,concurrent,seller_hw,f_malicious_pct,violation,auctions_per_restart,restarts,metrics,output,est_s_per_auction,est_cpu_hours,notes
+C1.3-M1,E1.3,,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,8,1,,,0,0,metamorphic M1; logic test at 1024-bit keys
+C1.3-M2,E1.3,,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,8,1,,,0,0,metamorphic M2; logic test at 1024-bit keys
+C1.3-M3,E1.3,,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,8,1,,,0,0,metamorphic M3; logic test at 1024-bit keys
+C1.3-M4,E1.3,,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,8,1,,,0,0,metamorphic M4; logic test at 1024-bit keys
+C1.3-M5,E1.3,,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,8,1,,,0,0,metamorphic M5; logic test at 1024-bit keys
