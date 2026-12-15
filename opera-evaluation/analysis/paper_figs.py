@@ -809,7 +809,7 @@ def fig_network(R, O):
         ax.set_ylim(0, None)
         style_ax(ax)
         letter(ax, tt)
-    axes[0].legend(loc="upper left")
+    axes[0].legend(loc="lower right")
     # (c) jitter and loss at 50 ms
     ax = axes[2]
     cases = [("C5.2-j0-l0", "no jitter, no loss"), ("C5.2-j10-l0", "10% jitter"),
@@ -837,6 +837,12 @@ def fig_network(R, O):
         O.m(f"Net{nm}", num(c[0], 1))
     if got:
         O.m("NetN", str(min(c[3] for _, c in got)))
+    rows = [(R.row(c, "winner_match"), R.row(c, "completed")) for c, _ in cases[1:]]
+    if all(w and d for w, d in rows):
+        if all(float(w["value"]) == 1 and float(d["value"]) == 1 for w, d in rows):
+            O.m("NetAllN", str(sum(int(w["n"]) for w, _ in rows)))
+        else:
+            O.m("NetAllN", "\\TBD{not all jitter/loss auctions completed correctly}")
     for cfg, nm in [("C5.2-j0-l1", "LossHigh"), ("C5.2-j10-l1", "JitLoss")]:
         v = R.v(cfg, "completed")
         if v is not None:
