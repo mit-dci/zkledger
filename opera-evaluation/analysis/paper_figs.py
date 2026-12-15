@@ -1005,7 +1005,7 @@ def tab_attacks(R, O):
             total[v][0] += det
             total[v][1] += d[3]
         t = atk(R, "V2-32", a, "TTR.median_s") or atk(R, "V3-32", a, "TTR.median_s") or atk(R, "V1-32", a, "TTR.median_s")
-        cells.append(ms(t[0]) if t else "--")
+        cells.append(("at reg." if t[0] <= 0 else ms(t[0])) if t else "--")
         why = detected_by(R, "V2-32", a) or detected_by(R, "V3-32", a) or detected_by(R, "V1-32", a)
         cells.append("\\texttt{" + tex_escape(why[:44]) + "}" if why else "--")
         lines.append(" & ".join(cells) + r" \\")
@@ -1033,9 +1033,25 @@ PHCOL = {"Key registration": RAMP["250"], "Offer": RAMP["350"], "Admission": RAM
          "Round": SLOT[1], "Certificate": SLOT[6]}
 
 
+TTR_GROUPS = {"Offer": ["A03", "A04", "A05", "A06", "A18", "A26", "A28"],
+              "Proof": ["A07", "A08", "A09", "A10", "A11", "A19", "A20", "A27"],
+              "Timeout": ["A17", "A24"],
+              "Cert": ["A13", "A14", "A15", "A25"]}
+
+
 def fig_ttr(R, O, ttrs):
     if not ttrs:
         return
+    # classes rejected at the moment of injection (registration) cannot be
+    # drawn on a log scale; the text and the table name them
+    zero = [a for a, _, t in ttrs if t <= 0]
+    O.m("TtrZero", " and ".join(zero) if zero else "none")
+    for g, cls in TTR_GROUPS.items():
+        v = sorted(t for a, _, t in ttrs if a in cls and t > 0)
+        if v:
+            O.m(f"Ttr{g}Lo", ms(v[0]))
+            O.m(f"Ttr{g}Hi", ms(v[-1]))
+    ttrs = [x for x in ttrs if x[2] > 0]
     fig, ax = plt.subplots(figsize=(COL1, 2.9))
     order = [a for a, _, _ in ATTACKS if any(t[0] == a for t in ttrs)]
     ys = list(range(len(order)))[::-1]
