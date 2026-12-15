@@ -18,6 +18,7 @@ chain-level outcomes and same-testbed baselines.
 | `analysis/make_matrix.py` | Regenerates `experiment_matrix.csv` |
 | `harness/operabench/` | Go instrumentation (spans, CPU, RSS, per-message bytes → CSV), with tests |
 | `harness/netem.sh` | `tc netem`/`tbf` profiles for the WAN experiments |
+| `opera-sim/` | Go simulator that runs the matrix: real BGN (PBC), ristretto255 and Ed25519 crypto in a virtual-time network/CPU model; writes operabench logs. See `opera-sim/README.md` |
 
 ## Value conventions in the LaTeX
 
@@ -63,3 +64,24 @@ The first command needs numpy, scipy and matplotlib, and takes about 30 s with a
 - `aggregate.py` recovered known coefficients from synthetic logs (0.1% hold-out error).
 - `netem.sh` is syntax-checked only. This container's kernel has no netem module, so
   run it once on T2 and confirm with `ping` before the RQ5 campaign.
+
+## Running the experiments in the simulator
+
+`opera-sim` maps every row of `experiment_matrix.csv` to a procedure. It runs 304 of the
+351 rows and states, for each of the other 47, why it does not run it (analytic rows,
+external baselines, V2-P, energy, arm64 without a measured slowdown factor).
+
+```bash
+cd opera-sim && go build -o opera-sim ./cmd/opera-sim && ./opera-sim list
+```
+
+```bash
+./opera-sim matrix --priority P1 --key-cache keys --out results
+```
+
+```bash
+python3 -I ../analysis/aggregate.py summary results/logs/*.csv --span auction.total
+```
+
+Build prerequisites, the mapping of rows to procedures, outputs and limitations are in
+`opera-sim/README.md`.

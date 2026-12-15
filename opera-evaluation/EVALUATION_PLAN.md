@@ -248,6 +248,10 @@ done()
 rec.Resources("auction.end")
 ```
 
+The simulator in `opera-sim/` already emits these spans, value rows and traffic
+counters, in virtual time with measured CPU, so its logs and the prototype's go
+through the same `aggregate.py` commands.
+
 `Span` reads process-wide CPU time, so run **one party per process**, as T2 does.
 Measure the instrumentation overhead once: run the default configuration with
 `OPERA_METRICS` unset and set, and check that the difference is below 1%.

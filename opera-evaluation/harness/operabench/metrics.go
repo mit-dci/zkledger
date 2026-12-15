@@ -320,8 +320,8 @@ func (t *TypeCounters) For(msgType string) *Counters {
 	return c
 }
 
-// WriteAll records one traffic row per message type, sorted by name.
-func (t *TypeCounters) WriteAll(r *Recorder, prefix string) error {
+// Names returns the message types counted so far, sorted.
+func (t *TypeCounters) Names() []string {
 	t.mu.Lock()
 	names := make([]string, 0, len(t.m))
 	for k := range t.m {
@@ -329,7 +329,12 @@ func (t *TypeCounters) WriteAll(r *Recorder, prefix string) error {
 	}
 	t.mu.Unlock()
 	sort.Strings(names)
-	for _, n := range names {
+	return names
+}
+
+// WriteAll records one traffic row per message type, sorted by name.
+func (t *TypeCounters) WriteAll(r *Recorder, prefix string) error {
+	for _, n := range t.Names() {
 		if err := r.Traffic(fmt.Sprintf("%s%s", prefix, n), t.For(n)); err != nil {
 			return err
 		}
