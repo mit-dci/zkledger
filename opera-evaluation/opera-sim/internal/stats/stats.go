@@ -313,25 +313,8 @@ func (b *Booster) Score(x []float64) float64 {
 // a bootstrap 95% interval of the AUC over the out-of-fold scores.
 func CrossValAUC(X [][]float64, y []int, folds, rounds int, rate float64, rng *rand.Rand) (auc, lo, hi float64) {
 	n := len(X)
-	perm := rng.Perm(n)
-	score := make([]float64, n)
-	for f := 0; f < folds; f++ {
-		var trX [][]float64
-		var trY []int
-		var te []int
-		for k, i := range perm {
-			if k%folds == f {
-				te = append(te, i)
-			} else {
-				trX = append(trX, X[i])
-				trY = append(trY, y[i])
-			}
-		}
-		m := FitBooster(trX, trY, rounds, rate)
-		for _, i := range te {
-			score[i] = m.Score(X[i])
-		}
-	}
+	fold := stratifiedFolds(y, folds, rng)
+	score := outOfFold(X, y, fold, folds, rounds, rate)
 	auc = AUC(score, y)
 	vals := make([]float64, 200)
 	s := make([]float64, n)
@@ -344,6 +327,70 @@ func CrossValAUC(X [][]float64, y []int, folds, rounds int, rate float64, rng *r
 		vals[b] = AUC(s, l)
 	}
 	return auc, Quantile(vals, 0.025), Quantile(vals, 0.975)
+}
+
+// stratifiedFolds assigns every sample a fold so that each fold holds the
+// same share of each class (unstratified folds bias a pooled out-of-fold
+// AUC below 0.5 when there is no signal).
+func stratifiedFolds(y []int, folds int, rng *rand.Rand) []int {
+	fold := make([]int, len(y))
+	byClass := map[int][]int{}
+	for i, c := range y {
+		byClass[c] = append(byClass[c], i)
+	}
+	classes := make([]int, 0, len(byClass))
+	for c := range byClass {
+		classes = append(classes, c)
+	}
+	sort.Ints(classes)
+	next := 0
+	for _, c := range classes {
+		idx := byClass[c]
+		rng.Shuffle(len(idx), func(a, b int) { idx[a], idx[b] = idx[b], idx[a] })
+		for _, i := range idx {
+			fold[i] = next % folds
+			next++
+		}
+	}
+	return fold
+}
+
+func outOfFold(X [][]float64, y []int, fold []int, folds, rounds int, rate float64) []float64 {
+	score := make([]float64, len(X))
+	for f := 0; f < folds; f++ {
+		var trX [][]float64
+		var trY []int
+		for i := range X {
+			if fold[i] != f {
+				trX = append(trX, X[i])
+				trY = append(trY, y[i])
+			}
+		}
+		m := FitBooster(trX, trY, rounds, rate)
+		for i := range X {
+			if fold[i] == f {
+				score[i] = m.Score(X[i])
+			}
+		}
+	}
+	return score
+}
+
+// PermutationAUCp is the two-sided permutation p-value of an out-of-fold
+// AUC: the share of label permutations whose cross-validated AUC is at least
+// as far from 0.5 as the observed one.
+func PermutationAUCp(X [][]float64, y []int, auc float64, folds, rounds int, rate float64, perms int, rng *rand.Rand) float64 {
+	d := math.Abs(auc - 0.5)
+	yp := append([]int(nil), y...)
+	hit := 0
+	for p := 0; p < perms; p++ {
+		rng.Shuffle(len(yp), func(a, b int) { yp[a], yp[b] = yp[b], yp[a] })
+		fold := stratifiedFolds(yp, folds, rng)
+		if math.Abs(AUC(outOfFold(X, yp, fold, folds, rounds, rate), yp)-0.5) >= d-1e-12 {
+			hit++
+		}
+	}
+	return float64(hit+1) / float64(perms+1)
 }
 
 // OLS fits y ≈ X·β by least squares (normal equations, partial pivoting)

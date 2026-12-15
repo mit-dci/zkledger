@@ -1335,6 +1335,10 @@ def fig_timing(R, O):
     for mode, nm in [("early_exit", "Early"), ("constant_time", "Const")]:
         for suf, sn in [("auc_public", "Pub"), ("auc_public_timing", "PubT")]:
             c = R.ci("C9.4-b1024", f"{mode}.{suf}")
+            r = R.row("C9.4-b1024", f"{mode}.{suf}")
+            pv = re.search(r"permutation p=([0-9.]+)", (r or {}).get("note") or "")
+            if pv:
+                O.m(f"AucP{nm}{sn}", f"{float(pv.group(1)):.2f}")
             if c:
                 O.m(f"Auc{nm}{sn}", num(c[0], 2))
                 O.m(f"AucLo{nm}{sn}", num(c[1], 2))

@@ -370,9 +370,11 @@ func (e *Env) runDistinguisher(p Plan) error {
 		}
 		rng := protocol.NewRand(p.Cfg.Seed + 13)
 		auc, lo, hi := stats.CrossValAUC(pub, y, 5, 100, 0.1, rng)
-		e.Put(p, m.name+".auc_public", auc, lo, hi, len(y), "sizes, round outcomes, winner position; 5-fold CV, boosted stumps")
+		pv := stats.PermutationAUCp(pub, y, auc, 5, 100, 0.1, 200, rng)
+		e.Put(p, m.name+".auc_public", auc, lo, hi, len(y), fmt.Sprintf("sizes, round outcomes, winner position; stratified 5-fold CV, boosted stumps; permutation p=%.3f", pv))
 		auc, lo, hi = stats.CrossValAUC(tim, y, 5, 100, 0.1, rng)
-		e.Put(p, m.name+".auc_public_timing", auc, lo, hi, len(y), "plus per-round commit offsets")
+		pv = stats.PermutationAUCp(tim, y, auc, 5, 100, 0.1, 200, rng)
+		e.Put(p, m.name+".auc_public_timing", auc, lo, hi, len(y), fmt.Sprintf("plus per-round commit offsets; permutation p=%.3f", pv))
 	}
 	return nil
 }
