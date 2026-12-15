@@ -1,0 +1,2 @@
+config_id,exp,rq,priority,testbed,version,tournament,k,d,w,modulus_bits,B_r,A_max,workload,rtt_ms,jitter_pct,loss_pct,bw_mbps,cores,concurrent,seller_hw,f_malicious_pct,violation,auctions_per_restart,restarts,metrics,output,est_s_per_auction,est_cpu_hours,notes
+C8.4-f25,E8.4,,P1,T2,V2-32,LIN,8,6,32,3072,1000,8,uniform,0.3,0,0,10000,2,1,x86,25,,2,1,,,0,0,
