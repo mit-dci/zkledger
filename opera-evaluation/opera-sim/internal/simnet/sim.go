@@ -129,6 +129,11 @@ type Sim struct {
 	TypeName func(uint8) string
 	// Trace, if set, is called for every sent message (length audit).
 	Trace func(e *Envelope)
+	// Fixed, if set, replaces the measured duration of every named
+	// computation step it lists by a fixed duration (the step still runs).
+	// It removes run-to-run CPU variation, so that experiments on the
+	// network measure the network alone.
+	Fixed map[string]time.Duration
 }
 
 // New creates a simulation.
@@ -812,12 +817,18 @@ func (a *Activity) Compute(name string, round int, fn func()) time.Duration {
 		fn()
 	})
 	<-physSem
-	end := p.reserve(start, time.Duration(float64(cpu)*p.Slowdown), a.groups)
-	d := end - start
+	s := p.sim
+	var end time.Duration
 	total := cpu + a.taskCPU
+	if f, ok := s.Fixed[name]; ok && name != "" {
+		end = p.reserve(start, f, nil)
+		total = f
+	} else {
+		end = p.reserve(start, time.Duration(float64(cpu)*p.Slowdown), a.groups)
+	}
+	d := end - start
 	a.groups, a.taskCPU = nil, 0
 	a.inCompute = false
-	s := p.sim
 	s.mu.Lock()
 	a.clock = end
 	p.cpuNs += int64(total)

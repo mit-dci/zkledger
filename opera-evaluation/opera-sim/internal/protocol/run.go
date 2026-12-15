@@ -272,6 +272,7 @@ func RunAuction(cfg *Config, st *Setup, restart, auction int, opt RunOptions) (*
 	sim := simnet.New(net, opt.Sink, lab)
 	sim.TypeName = TypeName
 	sim.Trace = opt.Trace
+	sim.Fixed = cfg.FixedCost
 	env.Sim = sim
 
 	add := func(id simnet.PartyID, role string, slow float64) *simnet.Party {

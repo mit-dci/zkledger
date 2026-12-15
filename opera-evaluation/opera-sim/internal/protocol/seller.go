@@ -383,7 +383,7 @@ func (s *seller) round(e *simnet.Envelope) {
 		}
 		csMe = s.cScore
 		var err error
-		s.a.Compute("", t, func() {
+		s.a.Compute("round.decode_opponent", t, func() {
 			// Already membership-checked by the auctioneer and bound by the
 			// admitted score hash; the curve check suffices here.
 			csOpp, err = s.env.Setup.Keys[opp].PK.DecodeG1(oppBytes, bgn.MemberCurve)

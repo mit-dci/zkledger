@@ -82,6 +82,7 @@ type Options struct {
 	Workers     int
 	Verbose     bool
 	CostModel   string // E10.1: JSON cost model (empty: calibrate by simulated auctions)
+	CostTable   string // JSON {step name: seconds}: fixed step durations (network experiments)
 	TopologyDir string // E10.1: directory with zoo-A.gml, zoo-B.gml (Topology Zoo)
 	Calibrate   int    // E10.1: auctions per calibration point (default 2)
 }
@@ -106,6 +107,32 @@ var (
 	reProfile  = regexp.MustCompile(`benign profile ([a-z0-9-]+)`)
 	rePerSetup = regexp.MustCompile(`auctions per setup = ([0-9]+)`)
 )
+
+var costTables = map[string]map[string]time.Duration{}
+
+// costTable loads a JSON object {step name: seconds} (cached by path).
+func costTable(path string) map[string]time.Duration {
+	if path == "" {
+		return nil
+	}
+	if t, ok := costTables[path]; ok {
+		return t
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		panic(fmt.Sprintf("cost table: %v", err))
+	}
+	var m map[string]float64
+	if err := json.Unmarshal(b, &m); err != nil {
+		panic(fmt.Sprintf("cost table %s: %v", path, err))
+	}
+	t := map[string]time.Duration{}
+	for k, v := range m {
+		t[k] = time.Duration(v * float64(time.Second))
+	}
+	costTables[path] = t
+	return t
+}
 
 // PlanRow maps a matrix row to a plan.
 func PlanRow(r Row, o Options) Plan {
@@ -177,6 +204,7 @@ func PlanRow(r Row, o Options) Plan {
 	}}
 	cfg.Member = o.Member
 	cfg.ConstTimeBSGS = o.ConstBSGS
+	cfg.FixedCost = costTable(o.CostTable)
 	if o.Timeout > 0 {
 		cfg.Timeout = o.Timeout
 	}

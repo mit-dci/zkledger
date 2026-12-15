@@ -106,6 +106,7 @@ type Config struct {
 	SellerSlowdown float64 // >1 emulates slower seller hardware (T4)
 	Member         bgn.Membership
 	ConstTimeBSGS  bool
+	FixedCost      map[string]time.Duration // fixed durations of named steps (network experiments)
 
 	Timeout     time.Duration // participant timeout of F_exec
 	OfferWindow time.Duration // submission window

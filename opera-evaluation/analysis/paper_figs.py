@@ -67,11 +67,17 @@ class Runs:
         self.root = root
         self.sum = {}
         self.logdir = {}
+        # A configuration rerun in a later phase (e.g. the network sweep, rerun
+        # as a2n with fixed step durations) replaces every row of the earlier run.
         for p in sorted(glob.glob(os.path.join(root, "*", "summary.csv"))):
             d = os.path.dirname(p)
             with open(p, newline="") as f:
-                for r in csv.DictReader(f):
-                    self.sum[(r["config_id"], r["metric"])] = r
+                rows = list(csv.DictReader(f))
+            for c in {r["config_id"] for r in rows}:
+                for k in [k for k in self.sum if k[0] == c]:
+                    del self.sum[k]
+            for r in rows:
+                self.sum[(r["config_id"], r["metric"])] = r
             for lp in glob.glob(os.path.join(d, "logs", "*.csv")):
                 self.logdir[os.path.basename(lp)[:-4]] = lp
         self._logs = {}
@@ -823,12 +829,14 @@ def fig_network(R, O):
     ax.spines["left"].set_visible(False)
     ax.xaxis.grid(True)
     ax.set_axisbelow(True)
-    ax.set_xlabel("$T_{\\mathsf{auc}}$ (s), median and 95% CI")
-    letter(ax, "(c) Jitter and loss, 50 ms RTT")
+    ax.set_xlabel("$T_{\\mathsf{auc}}$ (s), median and range")
+    letter(ax, "(c) Jitter and loss, $k=4$, 50 ms")
     fig.tight_layout(w_pad=0.9)
     O.fig(fig, "fig_eval_network.pdf")
     for (lab, c), nm in zip(got, ["Base", "Jit", "LossLow", "LossHigh", "JitLoss"]):
         O.m(f"Net{nm}", num(c[0], 1))
+    if got:
+        O.m("NetN", str(min(c[3] for _, c in got)))
     for cfg, nm in [("C5.2-j0-l1", "LossHigh"), ("C5.2-j10-l1", "JitLoss")]:
         v = R.v(cfg, "completed")
         if v is not None:
@@ -836,6 +844,23 @@ def fig_network(R, O):
 
 
 # ================================================================ RQ5: concurrency and scale
+
+def auctioneer_util(R, cfg, cores=2):
+    """Auctioneer CPU time over (cores x batch makespan), averaged over restarts."""
+    cpu = collections.defaultdict(float)
+    span = {}
+    for r in R.log(cfg):
+        rs = r["restart"]
+        if r["kind"] == "cpu" and r["name"] == "party.cpu" and r["party"] == "auctioneer":
+            cpu[rs] += (int(r["cpu_user_ns"] or 0) + int(r["cpu_sys_ns"] or 0)) / 1e9
+        elif r["kind"] == "span" and r["name"] == "auction.total":
+            s0 = int(r["t_start_ns"])
+            e0 = s0 + int(r["wall_ns"])
+            lo, hi = span.get(rs, (s0, e0))
+            span[rs] = (min(lo, s0), max(hi, e0))
+    us = [cpu[rs] / (cores * (hi - lo) / 1e9) for rs, (lo, hi) in span.items() if hi > lo and rs in cpu]
+    return sum(us) / len(us) if us else None
+
 
 def fig_concurrency(R, O):
     cs = [1, 2, 4, 8]
@@ -875,10 +900,13 @@ def fig_concurrency(R, O):
     words = {1: "One", 2: "Two", 4: "Four", 8: "Eight"}
     lines = []
     for c, th, lat, p95, ut, rt in pts:
+        au = auctioneer_util(R, f"C6.1-c{c}")
         O.m(f"Thr{words[c]}", num(th, 0))
         O.m(f"Lat{words[c]}", num(lat, 1))
         O.m(f"Util{words[c]}", num(100 * ut, 0) if ut is not None else "--")
+        O.m(f"AucUtil{words[c]}", num(100 * au, 0) if au is not None else "--")
         lines.append(f"{c} & {num(th, 0)} & {num(lat, 1)} & {num(p95, 1)} & "
+                     f"{num(100 * au, 0) if au is not None else '--'} & "
                      f"{num(100 * ut, 0) if ut is not None else '--'} \\\\")
     O.tab("tab_eval_concurrency.tex", lines)
     # shared sellers
@@ -1194,6 +1222,31 @@ def tab_lengths(R, O):
     if t:
         O.m("TranscriptKB", num(t / 1e3, 0))
         O.m("TranscriptSd", num(sd, 1))
+    # Where does the variation come from?  Per sender, the size of each message
+    # a seller sends under its own key must be constant across auctions; the
+    # cross-key message is encrypted under the opponent's key, and the offer
+    # carries one range-proof bit per bit of the (public) policy bounds.
+    per = collections.defaultdict(set)
+    for r in R.log(cfg):
+        if r["kind"] != "traffic" or not r["party"].startswith("seller-"):
+            continue
+        ms = int(r["msgs_sent"] or 0)
+        if ms and r["name"] in ("msg.token", "msg.commit", "msg.inproof"):
+            per[(r["name"], r["party"])].add(int(r["bytes_sent"]) / ms)
+    if per and all(len(s) == 1 for s in per.values()):
+        toks = sorted({next(iter(s)) for (n, p), s in per.items() if n == "msg.token"})
+        O.m("LengthVerdict",
+            "Every variation traces to public data. Each party encodes its group elements at the length "
+            "of its own pairing field, which differs by a few bits between key pairs (seller tokens are "
+            f"either {num(toks[0], 0)} or {num(toks[-1], 0)} bytes, constant per seller over all auctions); "
+            "a cross-key message is encrypted under the opponent's key, and the opponent is fixed by the "
+            "public tournament outcome; and the offer carries one range-proof bit per bit of the public "
+            "policy bounds, so offers grow only in the auction whose policy has larger bounds. For a fixed "
+            "sender, opponent and policy every message has a constant size, so sizes reveal nothing about "
+            "bids or scores. Padding group elements to a common field length would also remove the "
+            "dependence on the sender's identity.")
+    else:
+        O.m("LengthVerdict", "\\TBD{Some message sizes vary for a fixed sender; inspect C9.2.}")
 
 
 def fig_timing(R, O):
@@ -1525,6 +1578,101 @@ def fig_chain(R, O):
             v = R.v(cal, met)
             if v is not None:
                 O.m(nm, num(v, 3 if nm == "CmRsq" else 2))
+    chain_text(R, O)
+    if cal:
+        # out-of-sample check: the model is fitted at k <= 8; compare with the
+        # measured k = 20 auction on the LAN (RQ2)
+        a, b = R.v(cal, "cost.alpha_s"), R.v(cal, "cost.beta_s_per_seller")
+        g, e = R.v(cal, "cost.gamma_rtts"), R.v(cal, "cost.E_rtts_per_round")
+        meas = R.v("C2.1-V2-32-k20", "T_auc.median_s")
+        if None not in (a, b, g, e) and meas:
+            pred = a + 20 * b + 0.0003 * (g + 19 * e)
+            O.m("CmPredTwenty", num(pred, 1))
+            O.m("CmMeasTwenty", num(meas, 1))
+            O.m("CmErrTwenty", num(100 * (pred - meas) / meas, 1))
+
+
+def chain_text(R, O):
+    """Prose for RQ8, worded from the data (rankings and trends are computed,
+    not assumed), at the reference point: 100 domains, load 0.7, R = 1."""
+    Ls = [2, 4, 6, 8]
+    cfg = lambda L: f"C10.1-wax100-L{L}"
+
+    def g(L, s, met, load=0.7, Rr=1):
+        c = chain(R, cfg(L), load, Rr, s, met)
+        return c[0] if c else None
+    if g(4, "M2", "AR") is None:
+        return
+    pct = lambda x: num(100 * x, 0) + "\\%"
+    ops = ["M0", "M1", "M2"]
+    ar4 = {s: g(4, s, "AR") for s in STRATS}
+    rank = sorted(ops, key=lambda s: -ar4[s])
+    best = rank[0]
+    t = [f"At an offered load of 0.7 and $L=4$, OPT accepts {pct(ar4['OPT'])} of the requests, GREEDY "
+         f"{pct(ar4['GREEDY'])} and RAND {pct(ar4['RAND'])}. Among the OPERA strategies, {rank[0]} accepts "
+         f"the most ({pct(ar4[rank[0]])}), followed by {rank[1]} ({pct(ar4[rank[1]])}) and {rank[2]} "
+         f"({pct(ar4[rank[2]])})."]
+    drops = []
+    for s in ops + ["OPT"]:
+        a2, a8 = g(2, s, "AR"), g(8, s, "AR")
+        if a2 is not None and a8 is not None:
+            drops.append((s, a2, a8))
+    falls = [d for d in drops if d[2] < d[1] - 0.02]
+    if drops:
+        t.append("From $L=2$ to $L=8$, the acceptance of "
+                 + ", ".join(f"{s} goes from {pct(a)} to {pct(b)}" for s, a, b in drops) + ".")
+        if len(falls) == len(drops):
+            t.append("A longer chain needs more domains whose detours fit the latency budget and whose "
+                     "resources are still free when the decision is made, so every strategy accepts fewer "
+                     "long chains.")
+    lo, hi = g(4, best, "AR", load=LOADS[0]), g(4, best, "AR", load=LOADS[-1])
+    olo, ohi = g(4, "OPT", "AR", load=LOADS[0]), g(4, "OPT", "AR", load=LOADS[-1])
+    if None not in (lo, hi, olo, ohi):
+        t.append(f"Between offered loads of {LOADS[0]:g} and {LOADS[-1]:g}, the acceptance of {best} at $L=4$ "
+                 f"goes from {pct(lo)} to {pct(hi)}, and that of OPT from {pct(olo)} to {pct(ohi)}.")
+    O.m("ChainAcceptText", " ".join(t))
+
+    # decision time, reruns and price of privacy
+    t = []
+    td = {s: g(4, s, "T_dec_p50_s") for s in ("M0", "M1", "M2", "GREEDY", "TTP")}
+    if None not in td.values():
+        sec = lambda x: (num(x, 0) if x >= 10 else num(x, 1)) + "~s"
+        t.append(f"Figure~\\ref{{fig:eval-chain-cost}}(a) shows the median decision time per request. At $L=4$ "
+                 f"it is {sec(td['M0'])} for M0 and {sec(td['M1'])} for M1, whose auctions run in parallel, and "
+                 f"{sec(td['M2'])} for M2, whose auctions run one after another; GREEDY and TTP decide in "
+                 f"{sec(td['GREEDY'])} and {sec(td['TTP'])}.")
+    r0, r1, r3 = (g(4, best, "AR", Rr=x) for x in (0, 1, 3))
+    if None not in (r0, r1, r3):
+        t.append(f"Figure~\\ref{{fig:eval-chain-cost}}(b) shows that one rerun raises the acceptance of {best} at "
+                 f"$L=4$ from {pct(r0)} to {pct(r1)}, and three reruns to {pct(r3)}; every rerun runs at least "
+                 f"one more auction and discloses its outcomes.")
+    pop = {s: g(4, s, "PoP_pct") for s in ("M0", "M1", "M2", "GREEDY", "TTP", "RAND")}
+    if None not in pop.values():
+        f1 = lambda x: num(x, 1) + "\\%"
+        gap = pop["M2"] - pop["GREEDY"]
+        t.append(f"Figure~\\ref{{fig:eval-chain-cost}}(c) gives the utility lost relative to OPT. At $L=4$, M0, "
+                 f"M1 and M2 lose {f1(pop['M0'])}, {f1(pop['M1'])} and {f1(pop['M2'])}, GREEDY {f1(pop['GREEDY'])}, "
+                 f"TTP {f1(pop['TTP'])} and RAND {f1(pop['RAND'])}. GREEDY applies the rule of M2 to plaintext "
+                 f"offers, so the difference of {num(abs(gap), 1)} percentage points between M2 and GREEDY is the "
+                 + ("cost of OPERA's decision time: while the sequential auctions run, other requests take "
+                    "the resources of the chosen domains."
+                    if gap > 1 else
+                    "cost of OPERA's decision time, which is small at this load."))
+        tg = pop["TTP"] - pop["GREEDY"]
+        if abs(tg) <= 1:
+            t.append("TTP, which differs from GREEDY only by the decision time of a trusted comparator, "
+                     "loses almost the same utility as GREEDY, so the gap is due to the time of the "
+                     "cryptographic auctions rather than to the selection rule.")
+    b = g(4, "M1", "bits")
+    if b is not None:
+        t.append(f"M1 discloses {num(b, 1)} outcome bits per request at $L=4$ (Table~\\ref{{tab:eval-chain}}).")
+    O.m("ChainCostText", " ".join(t))
+
+    if None not in (ar4[best], ar4["OPT"], ar4["GREEDY"]):
+        O.m("ChainSummaryText",
+            f"{best} accepts {pct(ar4[best])} of the requests at $L=4$ and an offered load of 0.7, against "
+            f"{pct(ar4['GREEDY'])} for the same rule on plaintext offers and {pct(ar4['OPT'])} for the "
+            f"full-information optimum")
 
 
 # ================================================================ main

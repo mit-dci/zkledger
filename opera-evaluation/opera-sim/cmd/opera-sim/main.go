@@ -60,6 +60,7 @@ func common(fs *flag.FlagSet) func() experiment.Options {
 	cbsgs := fs.Bool("const-bsgs", false, "constant-time BSGS extraction")
 	workers := fs.Int("workers", 0, "parallel key generation workers (0 = GOMAXPROCS)")
 	cost := fs.String("cost-model", "", "E10.1: JSON decision-time model (empty: calibrate by simulated auctions)")
+	table := fs.String("cost-table", "", "JSON {step: seconds}: charge fixed durations for these steps (isolates network effects)")
 	topo := fs.String("topology-dir", "", "E10.1: directory with Topology Zoo files zoo-A.gml, zoo-B.gml")
 	calib := fs.Int("calibrate", 2, "E10.1: auctions per calibration point")
 	verbose := fs.Bool("v", false, "print every auction")
@@ -70,7 +71,7 @@ func common(fs *flag.FlagSet) func() experiment.Options {
 		}
 		return experiment.Options{OutDir: *out, Scale: *scale, MaxAuctions: *maxA, MaxRestarts: *maxR, Bits: *bits,
 			KeyCache: *keys, ArmSlowdown: *arm, RegionRTT: *region, Timeout: *timeout, Seed: *seed, Member: m,
-			ConstBSGS: *cbsgs, Workers: *workers, CostModel: *cost, TopologyDir: *topo, Calibrate: *calib, Verbose: *verbose}
+			ConstBSGS: *cbsgs, Workers: *workers, CostModel: *cost, CostTable: *table, TopologyDir: *topo, Calibrate: *calib, Verbose: *verbose}
 	}
 }
 
