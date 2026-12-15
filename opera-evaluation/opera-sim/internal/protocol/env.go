@@ -56,7 +56,7 @@ type Result struct {
 	Rounds    time.Duration
 	Verify    time.Duration
 	Cert      time.Duration
-	MaxWait   time.Duration // longest participant-timeout-governed wait
+	MaxWait   time.Duration // smallest participant timeout under which no wait would have timed out
 	CertBytes int
 	Err       error
 }
@@ -204,18 +204,39 @@ func (x *actor) recv(f want, timeout time.Duration, from simnet.PartyID, phase s
 	switch err {
 	case nil:
 		if timeout > 0 {
-			w := x.a.Now() - t0
-			x.env.lock(func(r *Result) {
-				if w > r.MaxWait {
-					r.MaxWait = w
-				}
-			})
+			x.noteWait(x.a.Now()-t0, timeout)
 		}
 		return e
 	case simnet.ErrTimeout:
 		x.abort(phase, "timeout", from, round)
 	}
 	panic(stopSignal{})
+}
+
+// noteWait records the smallest participant timeout T under which a wait
+// of length w would not have timed out. Every timeout of the protocol is
+// derived from the configured T as OfferWindow + T (offer acknowledgement),
+// RelayTimeout = 5T, ReceiptTimeout = (SellerMsgs+1)·T, or T itself; a wait
+// fails under T' when it exceeds the same expression in T'.
+func (x *actor) noteWait(w, timeout time.Duration) {
+	cfg := x.env.Cfg
+	need := w
+	switch timeout {
+	case cfg.OfferWindow + cfg.Timeout:
+		need = w - cfg.OfferWindow
+		if need < 0 {
+			need = 0
+		}
+	case cfg.RelayTimeout():
+		need = w / 5
+	case cfg.ReceiptTimeout():
+		need = w / time.Duration(cfg.SellerMsgs()+1)
+	}
+	x.env.lock(func(r *Result) {
+		if need > r.MaxWait {
+			r.MaxWait = need
+		}
+	})
 }
 
 // open verifies a sealed message: signature of the claimed sender,

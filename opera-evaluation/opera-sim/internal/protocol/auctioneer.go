@@ -435,7 +435,11 @@ func (x *auctioneer) relay(ax *actor, t int, I, J simnet.PartyID) {
 		return (e.Type == MsgToken || e.Type == MsgCrossKey) && (e.From == I || e.From == J)
 	}
 	for len(need) > 0 {
+		t0 := ax.a.Now()
 		e, err := ax.a.Recv(filt, cfg.Timeout, I, J)
+		if err == nil {
+			ax.noteWait(ax.a.Now()-t0, cfg.Timeout)
+		}
 		if err == simnet.ErrTimeout {
 			blame := I
 			if !need[[2]int{int(MsgToken), int(I)}] && !need[[2]int{int(MsgCrossKey), int(I)}] {

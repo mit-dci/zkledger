@@ -314,7 +314,7 @@ func (e *Env) frrSummary(p Plan, maxWait []time.Duration) {
 				k++
 			}
 		}
-		e.putRate(p, fmt.Sprintf("frr@T=%gs", T), k, len(x), "fraction of honest auctions with a wait above T")
+		e.putRate(p, fmt.Sprintf("frr@T=%gs", T), k, len(x), "fraction of honest auctions that a participant timeout T would abort")
 	}
 }
 

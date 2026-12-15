@@ -410,7 +410,14 @@ func writeSummary(sink *metrics.Sink, lab metrics.Labels, cfg *Config, env *Env,
 	}
 	if f := env.Fault; f != nil {
 		det, blamed, at, how := r.Detection(f)
-		note := fmt.Sprintf("fault=%s attacker=%s injected=%v how=%s", f.ID, PartyName(f.Attacker), r.Injected, how)
+		why := ""
+		switch how {
+		case "abort":
+			why = fmt.Sprintf("phase=%s check=%s", r.Phase, r.Check)
+		case "rejected":
+			why = "check=" + r.Flagged[SellerIndex(f.Attacker)]
+		}
+		note := fmt.Sprintf("fault=%s attacker=%s injected=%v how=%s %s", f.ID, PartyName(f.Attacker), r.Injected, how, why)
 		val("fault.injected", b(r.Injected), r.InjectNote)
 		val("fault.detected", b(det), note)
 		val("fault.attributed", b(det && blamed == f.Attacker), "blamed="+PartyName(blamed))
