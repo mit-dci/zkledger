@@ -980,6 +980,19 @@ def detected_by(R, v, a):
     return hows.most_common(1)[0][0] if hows else ""
 
 
+def short_check(why):
+    """Compact name of the check that fired, for the table."""
+    why = why.replace("zk: verification failed: ", "")
+    why = re.sub(r"(pi_\w+): \w+: challenge$", r"\1", why)
+    why = re.sub(r"^offer: offer: challenge$", "offer: pi_off", why)
+    why = re.sub(r"^registration: key: (\w+)$", r"registration: key proof (\1)", why)
+    why = re.sub(r"^round: decode/signature commit: .*signature$", "round: commitment signature", why)
+    why = re.sub(r"^cert: receipt of round \d+ does not match.*$", "cert: receipt does not match schedule", why)
+    why = re.sub(r"^cert: winner does not follow.*$", "cert: winner not implied by receipts", why)
+    why = re.sub(r"^admission: order not derived from the beacon$", "admission: order not from beacon", why)
+    return why
+
+
 def tab_attacks(R, O):
     lines = []
     total = {v: [0, 0] for v in AVERS}
@@ -1006,8 +1019,8 @@ def tab_attacks(R, O):
             total[v][1] += d[3]
         t = atk(R, "V2-32", a, "TTR.median_s") or atk(R, "V3-32", a, "TTR.median_s") or atk(R, "V1-32", a, "TTR.median_s")
         cells.append(("at reg." if t[0] <= 0 else ms(t[0])) if t else "--")
-        why = detected_by(R, "V2-32", a) or detected_by(R, "V3-32", a) or detected_by(R, "V1-32", a)
-        cells.append("\\texttt{" + tex_escape(why[:44]) + "}" if why else "--")
+        why = short_check(detected_by(R, "V2-32", a) or detected_by(R, "V3-32", a) or detected_by(R, "V1-32", a))
+        cells.append("\\texttt{" + tex_escape(why[:38]).replace("σ", "$\\sigma$") + "}" if why else "--")
         lines.append(" & ".join(cells) + r" \\")
         if t:
             ttrs.append((a, phase, t[0]))
@@ -1024,6 +1037,10 @@ def tab_attacks(R, O):
     c30 = atk(R, "V2-32", "A30", "A30.accepted")
     if c30:
         O.m("AtkAccThirty", f"{round(c30[0] * c30[3])} of {c30[3]}")
+    inj = atk(R, "V2-32", "A24", "injected")
+    if inj:
+        O.m("AtkInjTwentyFour", str(round(inj[0] * inj[3])))
+        O.m("AtkAucTwentyFour", str(inj[3]))
     ft = atk(R, "V2-32", "A29", "T_auc.median_s")
     if ft:
         O.m("FloodTauc", num(ft[0], 0))
@@ -1040,7 +1057,7 @@ PHCOL = {"Key registration": RAMP["250"], "Offer": RAMP["350"], "Admission": RAM
 
 
 TTR_GROUPS = {"Offer": ["A03", "A04", "A05", "A06", "A18", "A26"],
-              "Proof": ["A07", "A08", "A09", "A10", "A11", "A19", "A20", "A27"],
+              "Proof": ["A07", "A08", "A09", "A10", "A11", "A19"],
               "Timeout": ["A17", "A24"],
               "Cert": ["A13", "A14", "A15", "A25"]}
 
@@ -1057,6 +1074,7 @@ def fig_ttr(R, O, ttrs):
         if v:
             O.m(f"Ttr{g}Lo", ms(v[0]))
             O.m(f"Ttr{g}Hi", ms(v[-1]))
+            O.m(f"Ttr{g}", ms(v[0]) if ms(v[0]) == ms(v[-1]) else f"{ms(v[0])} to {ms(v[-1])}")
     ttrs = [x for x in ttrs if x[2] > 0]
     fig, ax = plt.subplots(figsize=(COL1, 2.9))
     order = [a for a, _, _ in ATTACKS if any(t[0] == a for t in ttrs)]
@@ -1212,10 +1230,11 @@ def fig_robust(R, O):
 
 # ================================================================ RQ7: leakage
 
-MSGNAME = {"offer": "Offer and $\\pi^{\\mathsf{off}}$", "admission": "Signed admission",
-           "token": "Token and $\\pi^{\\mathsf{tok}}$", "crosskey": "Cross-key message and $\\pi^{\\mathsf{xk}}$",
-           "commit": "Commitment", "inproof": "$\\pi^{\\mathsf{in}}$ and opening",
-           "receipt": "Receipt and $\\chi$", "certificate": "Certificate"}
+MSGNAME = {"offer": "Offer, $\\pi^{\\mathsf{off}}$", "admission": "Admission",
+           "token": "Token, $\\pi^{\\mathsf{tok}}$", "crosskey": "Cross-key, $\\pi^{\\mathsf{xk}}$",
+           "commit": "Commitment", "inproof": "$\\pi^{\\mathsf{in}}$, opening",
+           "receipt": "Receipt, $\\chi$", "certificate": "Certificate"}
+SENDER = {"auctioneer": "auct.", "seller": "seller", "comparator": "comp.", "buyer": "buyer"}
 
 
 def tab_lengths(R, O):
@@ -1231,10 +1250,10 @@ def tab_lengths(R, O):
         lo, hi = float(r["ci_lo"]), float(r["ci_hi"])
         if name.startswith("msg.control") or name.startswith("control"):
             continue
-        key = name.replace("msg.", "").split("/")[-1]
-        label = MSGNAME.get(key.split(".")[-1], tex_escape(name))
-        if "/" in name:
-            label += " (" + tex_escape(name.split("/")[0]) + ")"
+        typ, _, sender = name.replace("msg.", "").partition("/")
+        label = MSGNAME.get(typ, tex_escape(typ))
+        if sender:
+            label += " (" + SENDER.get(sender, tex_escape(sender)) + ")"
         lines.append(f"{label} & {r['n']} & {num(float(r['value']), 0)} & {num(lo, 0)}--{num(hi, 0)} & {num(sd, 1)} \\\\")
     O.tab("tab_eval_lengths.tex", lines)
     v = R.v(cfg, "message_types_with_varying_size")
@@ -1332,6 +1351,7 @@ def fig_timing(R, O):
     c = R.v("C9.3-micro", "constant_time.cost_ratio")
     if c:
         O.m("ConstRatio", num(c, 2))
+    aucp = []
     for mode, nm in [("early_exit", "Early"), ("constant_time", "Const")]:
         for suf, sn in [("auc_public", "Pub"), ("auc_public_timing", "PubT")]:
             c = R.ci("C9.4-b1024", f"{mode}.{suf}")
@@ -1339,11 +1359,14 @@ def fig_timing(R, O):
             pv = re.search(r"permutation p=([0-9.]+)", (r or {}).get("note") or "")
             if pv:
                 O.m(f"AucP{nm}{sn}", f"{float(pv.group(1)):.2f}")
+                aucp.append(float(pv.group(1)))
             if c:
                 O.m(f"Auc{nm}{sn}", num(c[0], 2))
                 O.m(f"AucLo{nm}{sn}", num(c[1], 2))
                 O.m(f"AucHi{nm}{sn}", num(c[2], 2))
                 O.m("AucN", str(c[3]))
+    if aucp:
+        O.m("AucPMin", f"{min(aucp):.2f}")
 
 
 # ================================================================ RQ7: analytic leakage (restyled)
