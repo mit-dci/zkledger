@@ -1692,10 +1692,15 @@ def chain_text(R, O):
     td = {s: g(4, s, "T_dec_p50_s") for s in ("M0", "M1", "M2", "GREEDY", "TTP")}
     if None not in td.values():
         sec = lambda x: (num(x, 0) if x >= 10 else num(x, 1)) + "~s"
+        rr = {x: g(4, x, "reruns") for x in ("M0", "M1")}
+        why = ""
+        if None not in rr.values():
+            why = (f"; in M0 every candidate bids and a request needs {num(rr['M0'], 2)} reruns on average, "
+                   f"against {num(rr['M1'], 2)} in M1, whose eligibility filter also makes the auctions smaller")
         t.append(f"Figure~\\ref{{fig:eval-chain-cost}}(a) shows the median decision time per request. At $L=4$ "
-                 f"it is {sec(td['M0'])} for M0 and {sec(td['M1'])} for M1, whose auctions run in parallel, and "
-                 f"{sec(td['M2'])} for M2, whose auctions run one after another; GREEDY and TTP decide in "
-                 f"{sec(td['GREEDY'])} and {sec(td['TTP'])}.")
+                 f"it is {sec(td['M1'])} for M1 and {sec(td['M0'])} for M0, which both run their auctions in "
+                 f"parallel{why}. M2, whose auctions run one after another, needs {sec(td['M2'])}, and GREEDY "
+                 f"and TTP decide in {sec(td['GREEDY'])} and {sec(td['TTP'])}.")
     r0, r1, r3 = (g(4, best, "AR", Rr=x) for x in (0, 1, 3))
     if None not in (r0, r1, r3):
         t.append(f"Figure~\\ref{{fig:eval-chain-cost}}(b) shows that one rerun raises the acceptance of {best} at "
@@ -1726,8 +1731,8 @@ def chain_text(R, O):
     if None not in (ar4[best], ar4["OPT"], ar4["GREEDY"]):
         O.m("ChainSummaryText",
             f"{best} accepts {pct(ar4[best])} of the requests at $L=4$ and an offered load of 0.7, against "
-            f"{pct(ar4['GREEDY'])} for the same rule on plaintext offers and {pct(ar4['OPT'])} for the "
-            f"full-information optimum")
+            f"{pct(ar4['GREEDY'])} for GREEDY, which applies the rule of M2 to plaintext offers, and "
+            f"{pct(ar4['OPT'])} for the full-information optimum")
 
 
 # ================================================================ main
