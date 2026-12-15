@@ -389,6 +389,10 @@ def fig_params(R, O):
                 mec=SURF, mew=0.7, label="Rounds phase")
         O.m("TaucWfourteen", num(pts[0][1], 1))
         O.m("TaucWsixtyfour", num(pts[-1][1], 1))
+        O.m("TaucWmin", num(min(p[1] for p in pts), 1))
+        O.m("TaucWmax", num(max(p[1] for p in pts), 1))
+        O.m("RoundsWmin", num(min(p[2] for p in pts), 1))
+        O.m("RoundsWmax", num(max(p[2] for p in pts), 1))
     ax.set_xlabel("Comparison width $w$ (bits)")
     ax.set_xticks([14, 24, 32, 48, 64])
     ax.set_ylim(0, None)
@@ -498,7 +502,7 @@ def fig_steps(R, O):
             O.m(f"Step{nm}", num(med(s2[(role, key)]), 0 if med(s2[(role, key)]) >= 10 else 1))
 
 
-ABL = [("V1-32", "C2.1-V1-32-k4", "V1-32: raw score to $\\mathcal{F}$"),
+ABL = [("V1-32", "C2.1-V1-32-k4", "V1-32: score committed directly"),
        ("V3-32", "C2.1-V3-32-k4", "V3-32: direct score + $\\pi^{\\mathsf{in}}$"),
        ("V2/-tok", "C3.2-V2-tok", "V2 without $\\pi^{\\mathsf{tok}}$"),
        ("V2/-xk", "C3.2-V2-xk", "V2 without $\\pi^{\\mathsf{xk}}$"),
@@ -506,13 +510,34 @@ ABL = [("V1-32", "C2.1-V1-32-k4", "V1-32: raw score to $\\mathcal{F}$"),
        ("V2-32", "C2.1-V2-32-k4", "V2-32: full OPERA")]
 
 
+def boot_median_ci(xs, n=2000, seed=1):
+    import random
+    rng = random.Random(seed)
+    meds = sorted(st.median(rng.choices(xs, k=len(xs))) for _ in range(n))
+    return meds[int(0.025 * n)], meds[int(0.975 * n) - 1]
+
+
+def round_samples(R, cfg):
+    """Per-round wall times (s) and per-round CPU of all round steps (s)."""
+    walls, cpu = [], collections.defaultdict(float)
+    for r in R.log(cfg):
+        if r["auction"] == "-1" or r["kind"] != "span":
+            continue
+        if r["name"] == "auction.round":
+            walls.append(int(r["wall_ns"]) / 1e9)
+        elif r["name"].startswith("round."):
+            cpu[(r["restart"], r["auction"], r["round"])] += int(r["cpu_user_ns"]) / 1e9
+    return walls, list(cpu.values())
+
+
 def fig_ablation(R, O):
     items = []
     for key, cfg, label in ABL:
-        p = phases(R, cfg)
-        if p:
-            k = 4
-            items.append((key, label, p["auction.round"] / (k - 1), p["auction.total"], cfg))
+        walls, cpu = round_samples(R, cfg)
+        if walls:
+            lo, hi = boot_median_ci(walls)
+            items.append((key, label, st.median(walls), phases(R, cfg)["auction.total"], cfg, lo, hi,
+                          st.median(cpu) if cpu else float("nan")))
     if not items:
         return
     fig, ax = plt.subplots(figsize=(COL1, 1.95))
@@ -520,14 +545,16 @@ def fig_ablation(R, O):
     for y, it in zip(ys, items):
         col = VCOL.get(it[0], RAMP["350"])
         ax.barh(y, it[2], height=0.55, color=col)
-        ax.text(it[2] + 0.05, y, f"{it[2]:.2f} s", va="center", fontsize=6.8, color=INK)
+        ax.errorbar(it[2], y, xerr=[[it[2] - it[5]], [it[6] - it[2]]], fmt="none", ecolor=INK,
+                    elinewidth=0.8, capsize=2)
+        ax.text(it[6] + 0.06, y, f"{it[2]:.2f} s", va="center", fontsize=6.8, color=INK)
     ax.set_yticks(ys)
     ax.set_yticklabels([it[1] for it in items], color=INK, fontsize=6.8)
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
     ax.xaxis.grid(True)
     ax.set_axisbelow(True)
-    ax.set_xlim(0, max(it[2] for it in items) * 1.22)
+    ax.set_xlim(0, max(it[6] for it in items) * 1.22)
     ax.set_xlabel("Median time per tournament round (s), $k=4$")
     fig.tight_layout()
     O.fig(fig, "fig_eval_ablation.pdf")
@@ -540,14 +567,21 @@ def fig_ablation(R, O):
             O.m(f"MemberSave{VN[v]}", num(100 * (1 - cur["auction.total"] / full["auction.total"]), 0))
             O.m(f"MemberOffers{VN[v]}", num(cur["auction.offers"], 1))
             O.m(f"MemberOffers{VN[v]}Full", num(full["auction.offers"], 1))
-    for key, label, per_round, tot, cfg in items:
+    full_cpu = [it[7] for it in items if it[0] == "V2-32"]
+    for key, label, per_round, tot, cfg, lo, hi, cpu in items:
         nm = {"V1-32": "One", "V3-32": "Three", "V2/-tok": "NoTok", "V2/-xk": "NoXk",
               "V2/-in": "NoIn", "V2-32": "Two"}[key]
         O.m(f"Round{nm}", num(per_round, 2))
+        O.m(f"RoundLo{nm}", num(lo, 2))
+        O.m(f"RoundHi{nm}", num(hi, 2))
+        O.m(f"RoundCpu{nm}", num(cpu, 1))
+        if full_cpu and key.startswith("V2/"):
+            O.m(f"CpuSave{nm}", num(full_cpu[0] - cpu, 1))
         if key == "V2-32":
             r3 = [it for it in items if it[0] == "V3-32"]
             if r3:
                 O.m("AffineRoundCost", num(per_round - r3[0][2], 2))
+                O.m("AffineCpuCost", num(cpu - r3[0][7], 1))
         O.m(f"AblTauc{nm}", num(tot, 1))
 
 
@@ -695,6 +729,7 @@ def tab_micro(R, O):
                     ("g1.decode_curve", "DecCurve"), ("bgn.enc", "Enc"),
                     ("offer.gen_d6", "MicroOffGen"), ("offer.verify_d6", "MicroOffVer"),
                     ("token.gen", "MicroTokGen"), ("token.verify", "MicroTokVer"),
+                    ("crosskey.gen", "MicroXkGen"), ("crosskey.verify", "MicroXkVer"),
                     ("chi.gen_w32", "ChiGen"), ("chi.verify_w32", "ChiVer"),
                     ("receipt.verify", "MicroRcptVer")]:
         v, n, s = get(key)
