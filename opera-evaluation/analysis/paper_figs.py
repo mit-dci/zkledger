@@ -338,6 +338,11 @@ def fig_scaling(R, O):
         c = R.ci(f"C2.1-{v}-k20", "T_setup.median_s")
         if c:
             O.m(f"SetupTwenty{VN[v]}", num(c[0], 1))
+    # key registration inside the setup: decode + verify one key proof (CPU)
+    ver = [int(r["cpu_user_ns"]) / 1e9 for v in VERS for r in R.log(f"C2.1-{v}-k20")
+           if r["auction"] == "-1" and r["name"] == "setup.keyproof_verify"]
+    if ver:
+        O.m("SetupKeyVer", num(st.mean(ver), 1))
 
 
 def fig_params(R, O):
@@ -580,6 +585,10 @@ def party_costs(R, cfg):
     return out
 
 
+# role colours: distinct from the version colours (SLOT[0..2])
+RCOL = {"seller": SLOT[6], "auctioneer": SLOT[4], "comparator": SLOT[5], "buyer": INK2}
+
+
 def fig_party(R, O):
     """Per-role CPU and bytes against k for V2-32."""
     fig, axes = plt.subplots(1, 2, figsize=(COL2, 2.1))
@@ -592,10 +601,10 @@ def fig_party(R, O):
                 xs.append(k)
                 cp.append(pc[role][0])
                 by.append(pc[role][1] / 1e3)
-        axes[0].plot(xs, cp, color=SLOT[i + 3] if i else SLOT[6], marker=MARK[i], mec=SURF,
-                     mew=0.7, label=label)
-        axes[1].plot(xs, by, color=SLOT[i + 3] if i else SLOT[6], marker=MARK[i], mec=SURF,
-                     mew=0.7, label=label)
+        col = RCOL[role]
+        axes[0].plot(xs, cp, color=col, marker=MARK[i], mec=SURF, mew=0.7, label=label)
+        axes[1].plot(xs, by, color=col, marker=MARK[i], mec=SURF, mew=0.7, label=label)
+        lines.append(Line2D([0], [0], color=col, marker=MARK[i], mec=SURF, mew=0.7, label=label))
     for ax, yl, t in ((axes[0], "CPU time per auction (s)", "(a) Computation by role (V2-32)"),
                       (axes[1], "Bytes sent per auction (KB)", "(b) Communication by role (V2-32)")):
         ax.set_xlabel("Admitted sellers $k$")
@@ -604,9 +613,11 @@ def fig_party(R, O):
         ax.set_yscale("log")
         style_ax(ax)
         letter(ax, t)
-    axes[0].legend(loc="lower right", ncol=2, fontsize=6.4, columnspacing=0.8)
+    fig.legend(handles=lines, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, fontsize=6.8,
+               columnspacing=1.4)
     fig.tight_layout(w_pad=1.2)
     O.fig(fig, "fig_eval_party.pdf")
+    lines = []
     # table: per-role CPU and bytes at k = 4 and k = 20, every version
     for v in VERS:
         for k in (4, 20):
@@ -626,6 +637,12 @@ def fig_party(R, O):
                 O.m(f"BuyCPU{'Four' if k == 4 else 'Twenty'}", num(pc["buyer"][0] * 1000, 0))
                 O.m(f"SellKB{'Four' if k == 4 else 'Twenty'}", num(pc["seller"][1] / 1e3, 0))
                 O.m(f"AucKB{'Four' if k == 4 else 'Twenty'}", num(pc["auctioneer"][1] / 1e3, 0))
+                if k == 20:
+                    rows = R.log(f"C2.1-{v}-k{k}")
+                    ov = per_auction(rows, lambda r: r["kind"] == "span" and r["name"] == "offer.verify"
+                                     and r["role"] == "auctioneer", lambda r: int(r["cpu_user_ns"]) / 1e9)
+                    if ov and pc["auctioneer"][0] > 0:
+                        O.m("AucOfferShareTwenty", num(100 * med(ov.values()) / pc["auctioneer"][0], 0))
     O.tab("tab_eval_party.tex", lines)
 
 
