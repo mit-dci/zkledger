@@ -3,6 +3,7 @@
 # A phase is a matrix file name without .csv (a1, a2a, a2b, b, c), "a2m"
 # (membership ablation, --member curve), "a2n" and "c" (fixed step durations from
 # cost_table_V2-32_3072.json, so that the network alone varies) or "atk-<version>-<auctions>".
+# FIXED=1 runs any other matrix phase with the same fixed step durations.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 sim=$here/../opera-sim/opera-sim
@@ -20,7 +21,8 @@ for ph in "$@"; do
            "$sim" attack --version "$v-$w" --k 4 --auctions "$n" --out "$here/out/$ph" \
              --key-cache "$keys" --timeout "$to" > "$here/out/$ph.log" 2>&1 ;;
     *) "$sim" matrix --matrix "$here/$ph.csv" --out "$here/out/$ph" --key-cache "$keys" \
-         --timeout "$to" --keep-going > "$here/out/$ph.log" 2>&1 ;;
+         --timeout "$to" --keep-going ${FIXED:+--cost-table "$here/cost_table_V2-32_3072.json"} \
+         > "$here/out/$ph.log" 2>&1 ;;
   esac
   echo "== $ph exit $? $(date -u +%H:%M:%S)"
 done

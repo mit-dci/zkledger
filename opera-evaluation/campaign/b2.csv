@@ -13,4 +13,3 @@ C1.3-M2,E1.3,,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x8
 C1.3-M3,E1.3,,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,40,1,,,0,0,metamorphic M3; logic test at 1024-bit keys
 C1.3-M4,E1.3,,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,40,1,,,0,0,metamorphic M4; logic test at 1024-bit keys
 C1.3-M5,E1.3,,P1,T1,V2-Ideal,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,40,1,,,0,0,metamorphic M5; logic test at 1024-bit keys
-C9.4-b1024,E9.4,,P1,T1,V2-32,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,100,1,,,0,0,two input distributions with equal leakage; 1024-bit keys
