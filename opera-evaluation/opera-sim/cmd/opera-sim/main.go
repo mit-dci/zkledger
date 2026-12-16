@@ -8,6 +8,7 @@
 //	opera-sim attack  [flags]   every applicable violation class A01–A30
 //	opera-sim chain   [flags]   E10.1 chain-level simulation
 //	opera-sim list    [flags]   show how the matrix rows map to runs
+//	opera-sim figure  <name>    run the experiments of one paper figure and draw it
 //
 // Every run writes operabench-schema logs to <out>/logs/<config_id>.csv
 // (read them with analysis/aggregate.py) and one line per metric to
@@ -25,6 +26,7 @@ import (
 
 	"opera-sim/internal/bgn"
 	"opera-sim/internal/experiment"
+	"opera-sim/internal/figures"
 	"opera-sim/internal/protocol"
 )
 
@@ -38,6 +40,8 @@ commands:
   attack   inject every applicable violation class A01–A30 into one version
   chain    E10.1 chain-level simulation (M0/M1/M2 vs OPT/GREEDY/TTP/RAND)
   list     print the plan of every matrix row (what runs, what is skipped)
+  figure   run the experiments behind one figure or table of the paper and draw it
+           ("opera-sim figure list" maps every figure to its code and configurations)
 
 run "opera-sim <command> -h" for the flags of a command.
 `)
@@ -96,6 +100,8 @@ func main() {
 		cmdAttack(args)
 	case "chain":
 		cmdChain(args)
+	case "figure", "figures":
+		cmdFigure(args)
 	case "-h", "--help", "help":
 		usage()
 	default:
@@ -355,4 +361,82 @@ func cmdChain(args []string) {
 		r["config_id"] = fmt.Sprintf("E10.1-%s-L%d", *topo, *L)
 	}
 	runOne(opts(), r)
+}
+
+// cmdFigure runs the experiments behind one figure or table of the paper
+// (internal/figures has one file per figure) and then draws it with
+// analysis/paper_figs.py.
+func cmdFigure(args []string) {
+	fs := flag.NewFlagSet("figure", flag.ExitOnError)
+	root := fs.String("root", "", "opera-evaluation directory with campaign/ and analysis/ (default: . or ..)")
+	keys := fs.String("key-cache", "", "directory of cached seller keys")
+	plots := fs.String("plot-dir", "", "where the figure is written (default <root>/figures-out)")
+	results := fs.String("results", "", "results directory (default <root>/campaign/out; <root>/figures-out/quick-results for a quick check)")
+	py := fs.String("python", "python3", "python interpreter for the plotting code")
+	dry := fs.Bool("dry-run", false, "print the commands without running them")
+	plotOnly := fs.Bool("plot-only", false, "draw from the existing results without running experiments")
+	bits := fs.Int("bits", 0, "quick check: override the modulus size of every step")
+	scale := fs.Float64("scale", 0, "quick check: multiply the auctions of every matrix step")
+	maxA := fs.Int("max-auctions", 0, "quick check: cap the auctions per restart")
+	fs.Usage = func() {
+		fmt.Fprint(os.Stderr, `usage: opera-sim figure [flags] <name>|list
+
+Runs the experiments that produce one figure or table of the evaluation
+section and draws it. "list" prints every figure with its code and steps.
+Names: scaling, params, micro, steps, ablation, party, network, concurrency,
+attacks, robust, analytic, lengths, timing, chain, correct (or an output
+file name such as fig_eval_network).
+
+`)
+		fs.PrintDefaults()
+	}
+	// accept the name before the flags too: opera-sim figure network --plot-only
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		args = append(append([]string(nil), args[1:]...), args[0])
+	}
+	fs.Parse(args)
+	if fs.NArg() != 1 {
+		fs.Usage()
+		os.Exit(2)
+	}
+	o := figures.Options{Root: *root, Results: *results, KeyCache: *keys, PlotDir: *plots, Python: *py, DryRun: *dry, PlotOnly: *plotOnly}
+	if o.Root == "" {
+		o.Root = ".."
+		if _, err := os.Stat("campaign"); err == nil {
+			o.Root = "."
+		}
+	}
+	if o.PlotDir == "" {
+		o.PlotDir = o.Root + "/figures-out"
+	}
+	if *bits > 0 {
+		o.Extra = append(o.Extra, "--bits", strconv.Itoa(*bits))
+	}
+	if *scale > 0 {
+		o.Extra = append(o.Extra, "--scale", strconv.FormatFloat(*scale, 'g', -1, 64))
+	}
+	if *maxA > 0 {
+		o.Extra = append(o.Extra, "--max-auctions", strconv.Itoa(*maxA))
+	}
+	if o.Results == "" {
+		o.Results = o.Root + "/campaign/out"
+		if len(o.Extra) > 0 {
+			// a quick check must not replace the campaign's results
+			o.Results = o.PlotDir + "/quick-results"
+		}
+	}
+	if fs.Arg(0) == "list" {
+		for _, f := range figures.All() {
+			fmt.Println(figures.Describe(f, o))
+		}
+		return
+	}
+	f, err := figures.Get(fs.Arg(0))
+	if err != nil {
+		fatal(err)
+	}
+	fmt.Print(figures.Describe(f, o))
+	if err := figures.Run(f, o); err != nil {
+		fatal(err)
+	}
 }

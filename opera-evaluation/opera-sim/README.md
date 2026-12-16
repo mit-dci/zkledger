@@ -58,6 +58,7 @@ skips the GC stress test.
 | `opera-sim micro --bits 3072 --auctions 200` | E3.1 micro-benchmarks (primitives, every proof, receipts, certificate chain) |
 | `opera-sim attack --version V2-16 --k 4` | Every applicable violation class A01–A30 (E8.1) |
 | `opera-sim chain --topology waxman100 --L 6 --k 10` | E10.1 chain-level simulation |
+| `opera-sim figure network` | The experiments behind one figure or table of the paper, then the plot (see below) |
 
 These flags are shared by all commands:
 
@@ -85,6 +86,44 @@ python3 -I ../analysis/aggregate.py summary quick/logs/*.csv
 ```
 
 Numbers at 512 bits are only for checking the pipeline. Report 3072-bit runs.
+
+## One figure at a time: `opera-sim figure`
+
+`internal/figures` has one Go file per figure or table of the evaluation section
+(`fig_scaling.go`, `fig_network.go`, `fig_attacks.go`, ...). Each file names the
+configurations of the campaign that feed the plot, the matrix and flags that produced
+them, the experiment code that computes the values, and the function of
+`analysis/paper_figs.py` that draws it. Run from `opera-evaluation/`:
+
+```bash
+opera-sim/opera-sim figure list
+```
+
+```bash
+opera-sim/opera-sim figure network --dry-run
+```
+
+```bash
+opera-sim/opera-sim figure network --key-cache /tmp/keys3072
+```
+
+```bash
+opera-sim/opera-sim figure network --plot-only
+```
+
+`--dry-run` prints the commands, `--plot-only` redraws from the existing results in
+`campaign/out`, and a full run repeats the published configurations (3072-bit keys:
+minutes to hours per figure) into `campaign/out/fig-<name>-<matrix>`, which the plotting
+code prefers over the original phase. Figures go to `figures-out/`. A quick check with
+`--bits 512 --max-auctions 2` writes its results to `figures-out/quick-results` instead,
+so it never replaces the campaign's results.
+
+Names: `correct` (RQ1 text), `scaling` (Fig. 2, Table 3), `params` (Fig. 3), `micro`
+(Tables 4 and 7), `steps` (Fig. 4), `ablation` (Fig. 5), `party` (Fig. 6, Table 5),
+`network` (Fig. 7), `concurrency` (Fig. 8, Table 6), `attacks` (Table 8, Fig. 9),
+`robust` (Fig. 10), `analytic` (Figs. 11-14, Tables 9-10, computed from the
+specification), `lengths` (Table 11), `timing` (Fig. 15), `chain` (Figs. 16-17,
+Table 12).
 
 ## Outputs
 
