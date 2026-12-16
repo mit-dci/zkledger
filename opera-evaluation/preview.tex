@@ -1,0 +1,28 @@
+% Stand-alone preview of the redesigned evaluation section.
+% Build:  pdflatex preview.tex  (twice, for cross-references)
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.8cm,columnsep=0.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow,tabularx}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\setcounter{section}{6}   % so the section is numbered 7, as in the paper
+\newcommand{\evalroot}{}
+\title{OPERA -- redesigned Section 7 (Evaluation): preview}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize
+\textcolor{red}{[red]}: to be measured on the prototype or testbed.
+\textcolor{blue}{blue}: value from the current draft, to be re-measured
+under the new protocol. Black numbers in Section~7.10 and in the RQ1
+fidelity study are computed from the specification by
+\texttt{analysis/opera\_analytic.py}. Cross-references to other sections
+of the paper (5.3, 5.4, Eq.~(38), \dots) are literal.}}
+\input{evaluation}
+\end{document}

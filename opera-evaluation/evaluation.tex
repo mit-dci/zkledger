@@ -1,0 +1,1309 @@
+% =====================================================================
+%  OPERA -- redesigned Section 7 (Evaluation)
+% ---------------------------------------------------------------------
+%  Drop-in section. Before \input{evaluation}, set the path prefix if the
+%  files live in a sub-folder, e.g.
+%       \newcommand{\evalroot}{opera-evaluation/}
+%  Required packages: amsmath, amssymb, booktabs, multirow, xcolor,
+%  graphicx, tabularx (all available in the Elsevier templates).
+%
+%  Value conventions (remove the colours for submission):
+%    \tbd{...}    red    : must be measured on the prototype / testbed.
+%    \draft{...}  blue   : value reported in the current draft; keep it
+%                          only if the re-run under the new protocol
+%                          (Section 7.1.5) reproduces it.
+%    \an...       black  : computed exactly or by Monte Carlo from the
+%                          specification by analysis/opera_analytic.py;
+%                          independent of the prototype. Regenerate with
+%                          `python3 -I analysis/opera_analytic.py`.
+%  Result sentences are templates: every claim next to a \tbd value must
+%  be re-checked against the data and rewritten if the data disagree.
+% =====================================================================
+\providecommand{\evalroot}{}
+\providecommand{\tbd}[1]{\textcolor{red}{[\if\relax\detokenize{#1}\relax\,?\,\else#1\fi]}}
+\providecommand{\draft}[1]{\textcolor{blue}{#1}}
+\providecommand{\plannedfig}[2]{%
+  \fbox{\parbox[c][#1][c]{0.94\linewidth}{\centering\footnotesize
+  \textcolor{red}{\textbf{Planned figure}}\\[3pt]#2}}}
+% Primitive (expandable) input, so that generated rows can sit inside a
+% tabular directly before \bottomrule.
+% Ragged-right X column for the tabularx tables of this section.
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\providecommand{\evalrows}[1]{\csname @@input\endcsname #1 }
+\input{\evalroot generated/analytic_values.tex}
+
+\section{Evaluation}\label{sec:eval}
+
+This section evaluates OPERA along five dimensions. The first is
+\emph{correctness}: does the prototype select the winner that the
+published policy prescribes, and how far is the integer encoding from the
+real-valued policy? The second is \emph{cost}: latency, computation,
+memory, communication, energy, and money, by phase, by primitive, and by
+party. The third is \emph{deployment}: wide-area networks, concurrency,
+heterogeneous hardware, and setup and audit cost. The fourth is
+\emph{security and privacy}: rejection of malicious and faulty behaviour,
+and what the disclosed outcomes reveal to each party within one auction
+and across repeated auctions. The fifth is \emph{system-level
+value}: chain feasibility and placement quality against plaintext and
+trusted-party baselines. We answer eleven research questions (RQs):
+
+\begin{description}
+\item[RQ1: Correctness and allocation fidelity.] Does the prototype always
+  return the plaintext winner, including under ties, random policies and
+  edge cases? How often does integer score encoding change the winner
+  relative to the real-valued policy?
+\item[RQ2: End-to-end latency and scalability.] How does the time of one
+  per-function auction scale with $k$, $d$, $w$, the modulus size and the
+  protocol version? How large are its tails? How well does a cost model
+  predict it?
+\item[RQ3: Cost breakdown.] Which phases and primitives dominate, what does
+  each role (buyer, auctioneer, admission authority, seller) pay in CPU
+  time and memory, and what does each part of the affine layer cost?
+\item[RQ4: Communication.] How many bytes, messages and round trips does
+  each party send and receive, per message type, and how do they scale?
+\item[RQ5: Wide-area deployment.] How do round-trip time, jitter, loss,
+  bandwidth and geographic distribution affect the full protocol (V2), and
+  how much does a bracket tournament save?
+\item[RQ6: Throughput and resource efficiency.] How many auctions per hour
+  can one auctioneer sustain? How does the prototype scale with cores and
+  concurrent auctions? How fast does it run on edge-class hardware? What
+  does one auction cost in energy and money?
+\item[RQ7: Verifiability, setup and audit cost.] What do receipt-chain
+  verification, the final certificate, key generation with key-validity
+  proofs, and session setup cost, and how much audit state accumulates?
+\item[RQ8: Robustness.] Does the prototype reject an extended set of
+  malicious and faulty behaviours, attribute them correctly, avoid
+  rejecting honest runs under benign faults, and bound the work an
+  attacker can waste?
+\item[RQ9: Leakage.] What do the disclosed outcomes reveal to the
+  auctioneer, to corrupted sellers and to an observing comparison backend,
+  in one auction and across repeated auctions? How well do the controls of
+  Section~5.4 work? Does the prototype leak through message
+  lengths or timing?
+\item[RQ10: Chain-level outcomes.] On realistic topologies and loads, how
+  often are chains accepted? What do fallback and conditioning cost in
+  decision time, leakage and communication? How close is the placement to
+  a plaintext optimum?
+\item[RQ11: Comparison with alternatives.] How does OPERA compare with
+  plaintext, trusted-party, generic-MPC and threshold-FHE designs that are
+  measured on the same testbed at the same security level?
+\end{description}
+
+\noindent Table~\ref{tab:eval-map} maps each RQ to the claim it tests, the
+experiments, and the reported artefacts. Section~\ref{sec:eval-design}
+combines the results into configuration guidance, and
+Section~\ref{sec:eval-validity} discusses threats to validity.
+
+\begin{table*}[t]
+\caption{Evaluation map: research questions, the claims they test, and
+where the results are reported.}
+\label{tab:eval-map}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y Y l@{}}
+\toprule
+RQ & Claim under test & Experiments & Reported in \\
+\midrule
+RQ1 & Prop.~1; Eq.~(7) tie rule; policy fidelity of Eq.~(9) &
+  Differential tests vs.\ V0, metamorphic and property-based tests,
+  boundary tests, quantisation study & Tab.~\ref{tab:eval-correct},
+  Fig.~\ref{fig:eval-fidelity} \\
+RQ2 & Linear cost in $k$; latency-tolerant batch use &
+  Sweeps of $k,d,w,|N|$, version; latency distributions; cost-model fit and
+  hold-out validation & Figs.~\ref{fig:eval-scale}--\ref{fig:eval-cdf},
+  Tab.~\ref{tab:eval-latency} \\
+RQ3 & Cost attribution of the affine layer (Sec.~5.3) &
+  Primitive micro-benchmarks, phase spans, ablations, per-role accounting &
+  Tabs.~\ref{tab:eval-micro}--\ref{tab:eval-party},
+  Fig.~\ref{fig:eval-phase} \\
+RQ4 & Communication of Sec.~5.2 messages & Per-type sizes, per-party
+  bytes, flights per round & Tab.~\ref{tab:eval-msg},
+  Fig.~\ref{fig:eval-comm} \\
+RQ5 & Network term of Eq.~(38) & Emulated RTT/jitter/loss/bandwidth grid,
+  multi-region deployment, linear vs.\ bracket & Fig.~\ref{fig:eval-net},
+  Tab.~\ref{tab:eval-netmodel} \\
+RQ6 & Deployability on operator hardware & Concurrency, core scaling,
+  ARM edge sellers, energy and cost & Fig.~\ref{fig:eval-throughput},
+  Tab.~\ref{tab:eval-resource} \\
+RQ7 & Buyer-side verifiability (Sec.~5.2 step 6) & Receipt chain,
+  final certificate, key validity, setup amortisation, audit storage &
+  Tab.~\ref{tab:eval-verify} \\
+RQ8 & Robustness and accountability goals (Sec.~4.3) & 30 violation
+  classes, benign-fault campaign, fuzzing, griefing and recovery &
+  Tab.~\ref{tab:eval-attacks}, Fig.~\ref{fig:eval-robust} \\
+RQ9 & Leakage function (29) and controls (Sec.~5.4) & Exact and Monte
+  Carlo leakage, repeated-auction inference, binary-search attack, affine
+  layer vs.\ observing backend, length/timing audits &
+  Tabs.~\ref{tab:eval-leak-tour}--\ref{tab:eval-affine},
+  Figs.~\ref{fig:eval-leak-single}--\ref{fig:eval-affine} \\
+RQ10 & Integration mechanisms (Sec.~5.6) & Topology- and load-driven
+  simulation with measured per-function times & Fig.~\ref{fig:eval-chain},
+  Tab.~\ref{tab:eval-chain} \\
+RQ11 & Positioning of Table~1 & Same-testbed baselines at 128-bit
+  security & Tab.~\ref{tab:eval-baselines} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ---------------------------------------------------------------------
+\subsection{Methodology}\label{sec:eval-method}
+
+\subsubsection{Prototype, versions and ablations}\label{sec:eval-versions}
+OPERA is implemented in Go. Table~\ref{tab:eval-versions} lists the
+versions. V0, V1 and V2 are as in the earlier draft. V3 is the
+\emph{direct-score} alternative of Section~5.3. In V3 each seller commits
+directly to the plaintext of $C^{\mathsf{score}}_{r,i}$, with no round
+tokens, cross-key messages or pairings. The three ablations replace one
+component of V2 at a time with an ideal stub that returns the verified
+value. They are insecure and serve only to attribute cost, which answers
+the open question of Section~5.3 of what the affine encoding costs by itself.
+V2-P runs the V2 logic on the prime-order BLS12-381 engineering backend. Its
+results are reported separately, because the security analysis does not
+cover it. Both tournament shapes of Section~5.3, linear (LIN, default) and
+balanced bracket (BKT), are evaluated. BKT changes only the order of
+comparisons and the receipt structure.
+
+\begin{table}[t]
+\caption{Evaluated versions. Ablations are cost-attribution tools, not
+deployable protocols.}
+\label{tab:eval-versions}
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Version & Round comparison \\
+\midrule
+V0 & Plaintext reference tournament (ground truth). \\
+V1-$w$ & Encrypted offers with offer proofs; no masks, tokens, cross-key
+  messages or input binding; $w$-bit winner proof. \\
+V2-$w$ & Full OPERA (Sec.~5.2, steps 1--6). \\
+V3-$w$ & Direct-score commitment to $C^{\mathsf{score}}_{r,i}$ (Sec.~5.3). \\
+V2/$-$tok & V2 with round-token proofs replaced by an ideal check. \\
+V2/$-$xk & V2 with cross-key proofs replaced by an ideal check. \\
+V2/$-$in & V2 with input-binding proofs replaced by an ideal check. \\
+V$x$-Ideal & V$x$ with an ideal $\mathcal{F}^{\mathsf{bind}}_{\mathsf{cmp}}$
+  (no receipt evidence). \\
+V2-P & V2 on the prime-order backend (outside Thm.~1). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Testbeds}\label{sec:eval-testbeds}
+We use five testbeds. \textbf{T1 (micro-benchmark host)} is the Azure
+virtual machine of the earlier draft (AMD EPYC 7763, Ubuntu 24.04.3, Linux
+6.17, Go 1.21.13), with two reserved cores, swap and transparent huge pages
+disabled, and interrupts moved to other cores. It hosts all
+single-process measurements. \textbf{T2 (LAN cluster)} runs every party as
+a separate process in its own container, with \tbd{2} dedicated cores per
+party (cgroup \texttt{cpuset}) on \tbd{4} hosts of \tbd{64} cores joined by
+a \tbd{25}~Gb/s network. Network namespaces with \texttt{tc netem} and
+\texttt{tbf} emulate delay, jitter, loss and bandwidth per link. This
+allows up to $k=\tbd{100}$ sellers. \textbf{T3 (multi-region)} places the
+parties in \tbd{five} public-cloud regions (\tbd{Central India, West
+Europe, East US, Southeast Asia, Australia East}), with sellers assigned
+round-robin and the buyer and auctioneer co-located. The measured RTTs are
+\tbd{$x$--$y$}~ms. \textbf{T4 (edge hardware)} runs the seller role on
+\tbd{ARM64} devices (\tbd{a 4-core Cortex-A76 board and a Graviton-class
+VM}) to represent the controllers of small domains. \textbf{T5
+(simulation)} runs the leakage analysis and the chain-level simulator in
+Python with NumPy. All Go binaries are built with the same compiler
+version and flags, and \texttt{GOMAXPROCS} equals the number of cores
+assigned to each party.
+
+\subsubsection{Factors and workloads}\label{sec:eval-factors}
+Table~\ref{tab:eval-factors} lists the factors, their levels and the
+defaults. Each sweep varies one factor from the default configuration
+($k=20$, $d=6$, $w=32$, $|N|=3072$, $B_r=1000$,
+$A_{\max}=E_{\max}=8$, V2-32, LIN, T1). A full-factorial design is used
+only for $k\times w\times$version in RQ2 and for
+$k\times\delta$ in RQ5. These are the interactions that Eq.~(38)
+predicts. Attribute values come from six workload classes:
+\emph{uniform}; \emph{normal}; \emph{skewed} (Zipf, $s=1.2$, over the
+range); \emph{clustered} (scores within $\pm1\%$ of each other, which
+stresses the tie rule); \emph{correlated} (Gaussian copula, $\rho=0.5$,
+e.g.\ low price with high latency); and \emph{trace-derived}, where cost
+comes from \tbd{public cloud price lists}, latency and jitter from
+\tbd{public inter-region latency measurements}, and availability from
+\tbd{published SLA levels}, normalised with the policy maps of Eq.~(5).
+
+\begin{table*}[t]
+\caption{Factors, levels and defaults. $^\dagger$1024-bit moduli
+($\approx$80-bit security) only for comparison with earlier work.
+$^\ddagger$Held-out level, used only to validate the cost model.}
+\label{tab:eval-factors}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l Y l l@{}}
+\toprule
+Factor & Symbol & Levels & Default & RQs \\
+\midrule
+Candidate domains & $k$ & 2, 4, 10, 20, 50, 100, 200$^\ddagger$ & 20 & 2--8 \\
+Private attributes per offer & $d$ & 1, 3, 6, 12, 20 & 6 & 2--4 \\
+Comparison width & $w$ & 14 (minimum for defaults), 16, 24, 32, 48, 64 & 32 & 2--4 \\
+BGN modulus & $|N|$ & 1024$^\dagger$, 2048, 3072, 4096 bits & 3072 & 2--4, 7 \\
+Score bound & $B_r$ & 15, 63, 255, 1000, 4095, 65535 & 1000 & 1, 9 \\
+Mask bounds & $A_{\max}=E_{\max}$ & 1, 2, 4, 8, 16, 32, 64 & 8 & 3, 9 \\
+Protocol version & -- & V0, V1-$w$, V2-$w$, V3-$w$, ablations, V2-P & V2-32 & all \\
+Tournament shape & -- & linear (LIN), bracket (BKT) & LIN & 2, 5, 9 \\
+Attribute workload & -- & uniform, normal, skewed, clustered, correlated, trace-derived & uniform & 1, 2, 10 \\
+Round-trip time & $\delta$ & 0.3, 1, 10, 50, 100, 200 ms; multi-region (T3) & 0.3 ms & 5, 8 \\
+Jitter / loss & -- & 0, 10\% of $\delta$ / 0, 0.1\%, 1\% & 0 / 0 & 5, 8 \\
+Link bandwidth & -- & 10 Mb/s, 100 Mb/s, 1 Gb/s, 10 Gb/s & 10 Gb/s & 4, 5 \\
+Cores per party & $p$ & 1, 2, 4, 8, 16 & 2 & 6 \\
+Concurrent auctions & $c$ & 1, 2, 4, 8, 16, 32 & 1 & 6 \\
+Seller hardware & -- & x86 server, ARM64 edge & x86 & 6 \\
+Auctions per setup & -- & 1, 10, 100, 1000 & 1 & 7 \\
+Corrupted sellers & $f$ & 0, 5, 10, 25, 50\% of $k$ & 0 & 8 \\
+Chain length & $L$ & 2, 3, 4, 6, 8 & 4 & 10 \\
+Arrival rate & $\lambda$ & 0.25--2$\times$ the saturation load & -- & 10 \\
+Rerun budget & $R$ & 0, 1, 2, 3 & 1 & 10 \\
+Topology & -- & Waxman (50, 100, 200 domains), \tbd{two} research-network topologies & Waxman-50 & 10 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsubsection{Metrics and instrumentation}\label{sec:eval-metrics}
+Table~\ref{tab:eval-metrics} defines the metrics. The auction time
+$T_{\mathsf{auc}}$ now runs from the opening of submissions to the buyer's
+acceptance of the final certificate. It therefore includes receipt-chain
+verification and the certificate, which the earlier draft excluded. Setup
+and deployment are reported separately (RQ7, RQ10). Every party records
+phase spans with a monotonic clock, its own CPU time
+(\texttt{getrusage}), its peak resident set size (\texttt{VmHWM}) and Go
+heap statistics, and the bytes and messages per message type through a
+counting wrapper around each connection. Energy is read from RAPL package
+counters on T1 and T2. Timestamps from different hosts are only compared
+after alignment to the buyer's clock. The instrumentation overhead is
+measured by running the default configuration with and without it and is
+\tbd{$<$1\%}.
+
+\begin{table*}[t]
+\caption{Metrics. ``Per party'' metrics are reported for the buyer (B),
+auctioneer (AUC), admission authority (Adm) and sellers (mean, and for the
+eventual winner).}
+\label{tab:eval-metrics}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l Y l@{}}
+\toprule
+Group & Metric & Definition & Unit \\
+\midrule
+Latency & $T_{\mathsf{auc}}$ & Submission opening to certificate acceptance; median, IQR, p95, p99, CV & s \\
+ & $T_{\mathsf{offer}}, T_{\mathsf{round}}, T_{\mathsf{verify}}, T_{\mathsf{cert}}$ & Phase spans of Eq.~(38); round sub-phases of Sec.~5.2 steps 3--5 & s \\
+Computation & CPU-s & User+system CPU time per party per auction & s \\
+Memory & RSS$_{\max}$, heap & Peak resident set; Go heap in use; GC pause p99 & MB, ms \\
+Communication & bytes, msgs, $E$ & Bytes and messages sent/received per party and type; sequential flights per round & KB, --, -- \\
+Throughput & $X$ & Completed auctions per hour while p95 latency $\le$ SLO & auctions/h \\
+Energy, money & $J$, \$ & RAPL energy per auction; VM price $\times$ busy time & J, USD \\
+Robustness & DR, FRR, TTR, AA & Detection rate; false-rejection rate of honest runs; time to rejection; attribution accuracy & \%, \%, s, \% \\
+ & griefing ratio & Honest CPU time wasted per CPU-second spent by the attacker & -- \\
+Leakage & $H_{\mathsf{out}}$, $H_{\mathsf{res}}$ & Outcome entropy; residual ranking entropy $\log_2 k!-H_{\mathsf{out}}$ & bits \\
+ & pairs revealed & Share of the $\binom{k}{2}$ seller pairs whose order follows from the outcomes & \% \\
+ & $N_{\mathsf{rec}}$ & Auctions until a corrupted seller recovers an honest score & auctions \\
+ & $I(S;v)$, $\mathcal{L}_\infty$ & Shannon and min-entropy leakage of a score to an observing backend & bits \\
+ & timing MI, AUC & Mutual information between round timing and scores; distinguisher AUC & bits, -- \\
+Allocation & agreement, regret, ties & Winner equals real-valued policy; relative score loss; share decided by tie rule & \%, \%, \% \\
+Chain level & AR, FR, $T_{\mathsf{dec}}$, SLA, PoP & Acceptance ratio; feasibility after fallback; decision time; SLA satisfaction; price of privacy (utility gap to plaintext optimum) & \%, \%, s, \%, \% \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsubsection{Experimental protocol and statistics}\label{sec:eval-stats}
+Each configuration runs $n=\tbd{30}$ auctions after \tbd{3} warm-up
+auctions. The configuration is repeated in \tbd{5} independent restarts
+with fresh processes, keys and setups. The order of configurations is
+randomised within each restart. We report the median with the IQR, and
+p95 and p99 where tails matter. Confidence intervals (95\%) for medians
+and ratios come from a two-level bootstrap that resamples restarts and then
+auctions within each restart (10{,}000 resamples), which respects the
+nested design. Versions are compared with a
+two-sided Mann--Whitney test with Holm correction, and we report Cliff's
+$\delta$ as the effect size. A fixed reference benchmark runs before and
+after every restart, and a restart is repeated if the reference drifts by
+more than \tbd{1\%}. The phase models of RQ2 are fitted by least squares
+on configuration medians. We report coefficient intervals, $R^2$, and the
+mean absolute percentage error (MAPE) of the predicted total under
+leave-one-$k$-level-out cross-validation and on the held-out $k=200$
+level. Monte Carlo estimates in RQ9 and RQ10 report
+95\% intervals: Wilson intervals for proportions and $t$-intervals over
+seeds for means. Code, configurations, seeds and raw CSV logs are released
+as an artefact.
+
+% ---------------------------------------------------------------------
+\subsection{RQ1: Correctness and allocation fidelity}\label{sec:eval-rq1}
+
+\paragraph{Differential testing against V0}
+Every run is checked against the plaintext tournament V0 on the same
+inputs, including the tie rule. Table~\ref{tab:eval-correct} lists the
+test matrix. It extends the \draft{36,800} tests of the earlier draft along
+three axes. The first is \emph{random policies}: $d\in[1,20]$, random
+integer weights, ranges and normalisation maps, including decreasing maps
+for cost. The second is the \emph{workload classes} of
+Section~\ref{sec:eval-factors}. The third is \emph{boundary cases}: $k\in\{0,1,2\}$,
+$S=0$, $S=B_r$, $x_{r,i,j}=M_{r,j}$, all-equal scores, and the minimum
+width $w=\lceil\log_2(B_{\mathsf{aff},r}+1)\rceil=\anWbits$. A width one bit below
+the minimum must be rejected at setup, so it is a negative test. The bulk
+tests of the Ideal variants use 1024-bit keys, because the selection logic
+does not depend on the key size. Every test class is also run with full
+proofs at 3072 bits on a subset.
+
+\paragraph{Metamorphic tests}
+Five relations must hold whatever the ground truth is: (M1)~the winner does
+not depend on the order $\sigma_r$ when scores are distinct; (M2)~a
+positive rescaling of all weights does not change the winner;
+(M3)~adding a seller dominated in every attribute does not change the
+winner; (M4)~equal top scores are resolved by $\mathsf{tie}_r$;
+(M5)~increasing one positively weighted attribute of the winner keeps it
+the winner. Each relation is checked on \tbd{10\,000} random instances
+per version.
+
+\begin{table}[t]
+\caption{Correctness test matrix. ``Mismatch'' counts runs whose winner
+differs from V0.}
+\label{tab:eval-correct}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l r r@{}}
+\toprule
+Test class & Versions & Runs & Mismatch \\
+\midrule
+Fixed edge cases (draft) & V0 & \draft{35{,}000} & \draft{0} \\
+Ideal variants (draft) & V1/V2-Ideal & \draft{1{,}500} & \draft{0} \\
+Winner proofs (draft) & V1-16/32, V2-32 & \draft{300} & \draft{0} \\
+Random policies & V1, V2, V3 & \tbd{} & \tbd{} \\
+Workload classes (6) & V1, V2, V3 & \tbd{} & \tbd{} \\
+Boundary cases & V1, V2, V3 & \tbd{} & \tbd{} \\
+Metamorphic M1--M5 & V2, V3 & \tbd{} & \tbd{} \\
+Bracket tournament & V2 & \tbd{} & \tbd{} \\
+\midrule
+Total & & \tbd{} & \tbd{0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Allocation fidelity of integer encoding}
+OPERA ranks domains by the integer score of Eq.~(9), which approximates the
+buyer's real-valued policy. We measure how often this changes the winner
+on a synthetic workload: $k=20$ sellers, $d=6$ attributes uniform in
+$[0,1]$, with independent or correlated ($\rho=0.5$) attributes, and
+weights drawn from Dirichlet$(\mathbf{1})$. For each $B_r$, the weights
+are rounded to integers that sum to $Q$, and each attribute is quantised
+to $M=\lfloor B_r/Q\rfloor$ levels, with $Q$ chosen to maximise
+agreement. Table~\ref{tab:eval-fidelity} and
+Fig.~\ref{fig:eval-fidelity} show the result. At the default $B_r=1000$
+($Q\times M=\anFidQ\times\anFidM$), the integer policy selects a different
+winner in \anFidDefault\% of auctions (\anFidDefaultCorr\% with correlated
+attributes), but the mean score loss is only \anRegretDefault\% of the
+best real-valued score. These disagreements are therefore near-ties.
+Coarse scores, which Section~5.4 recommends as a leakage control, have a
+measurable cost. At $B_r=63$ the winner changes in \anFidSmall\% of
+auctions, and \anTieSmall\% of auctions are decided by the tie rule.
+Section~\ref{sec:eval-rq9} quantifies the matching leakage reduction, and
+Section~\ref{sec:eval-design} combines both.
+
+\begin{table}[t]
+\caption{Integer-encoding fidelity ($k=20$, $d=6$, 4{,}000 auctions
+per row; synthetic workload, computed from the specification). Disagree:
+winner differs from the real-valued policy (indep./corr.\ attributes).
+Regret: mean relative score loss (independent). Bits: binary-search
+meetings that recover one honest score.}
+\label{tab:eval-fidelity}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}r r r r r r r@{}}
+\toprule
+$B_r$ & $Q\times M$ & \multicolumn{2}{c}{Disagree (\%)} & Regret (\%) & Ties (\%) & Bits \\
+\cmidrule(lr){3-4}
+ & & indep. & corr. & & & \\
+\midrule
+\evalrows{\evalroot generated/tab_fidelity.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{\evalroot figures/fig_fidelity.pdf}
+\caption{Allocation fidelity of the integer score encoding versus the score
+bound $B_r$ (synthetic workload of Table~\ref{tab:eval-fidelity}). (a)
+Share of auctions whose winner differs from the real-valued policy. (b)
+Share of auctions decided by the tie rule.}
+\label{fig:eval-fidelity}
+\end{figure*}
+
+\paragraph{Repeatability}
+Across the five restarts, the median auction time of each version varies by
+\tbd{$<$0.1\%} (max$-$min over mean; \draft{$<$0.1\%} in the draft). The
+coefficient of variation across the \tbd{150} auctions per configuration
+is \tbd{}.
+
+% ---------------------------------------------------------------------
+\subsection{RQ2: End-to-end latency and scalability}\label{sec:eval-rq2}
+
+\paragraph{Scaling with $k$, $d$, $w$ and $|N|$}
+Figure~\ref{fig:eval-scale} sweeps the four main size parameters.
+Panel~(a) extends the draft's $k\in\{4,10,20\}$ to $k\le\tbd{100}$ for
+V0, V1-16, V1-32, V2-32 and V3-32. With the full $T_{\mathsf{auc}}$, V2-32
+takes \tbd{}~s at $k=20$ (the draft's tournament-only time was
+\draft{248.43}~s) and grows by \tbd{}~s per added domain. Panel~(b)
+varies $d$ end to end. The draft measured only the offer proof
+against $d$. Panel~(c) varies $w$ end to end, from the minimum
+\anWbits{} bits to 64, which separates the width-dependent winner proof
+from the width-independent affine layer. Panel~(d) varies $|N|$, which
+moves every group operation, and shows the price of 128-bit security
+relative to 112-bit security.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(a) $x$: $k\in\{2,4,10,20,50,100\}$ (log);
+$y$: $T_{\mathsf{auc}}$ (s, log);\\ series: V0, V1-16, V1-32, V2-32,
+V3-32; markers: median; band: 95\% CI}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(b) $x$: $d\in\{1,3,6,12,20\}$; $y$: $T_{\mathsf{auc}}$
+(s);\\ series: V1-32, V2-32, V3-32 at $k=20$}
+\end{minipage}\\[4pt]
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(c) $x$: $w\in\{14,16,24,32,48,64\}$; $y$:
+$T_{\mathsf{auc}}$ (s);\\ series: V1-$w$, V2-$w$, V3-$w$ at $k=20$}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(d) $x$: $|N|\in\{2048,3072,4096\}$; $y$:
+$T_{\mathsf{auc}}$ (s);\\ grouped bars: V1-32, V2-32, V3-32; V2-P as a
+reference line}
+\end{minipage}
+\caption{End-to-end time of one per-function auction (submission opening
+to certificate acceptance) against (a) $k$, (b) $d$, (c) $w$ and (d) the
+modulus size. Defaults elsewhere: $k=20$, $d=6$, $w=32$, $|N|=3072$.}
+\label{fig:eval-scale}
+\end{figure*}
+
+\paragraph{Latency distribution}
+Batch provisioning is sensitive to tails as well as means.
+Figure~\ref{fig:eval-cdf} shows the empirical CDF of $T_{\mathsf{auc}}$,
+and Table~\ref{tab:eval-latency} summarises it. For V2-32 at $k=20$, the
+ratio p99/median is \tbd{}, and the slowest auction is
+\tbd{}~s.
+
+\begin{figure}[t]
+\centering
+\plannedfig{3.6cm}{$x$: $T_{\mathsf{auc}}$ (s); $y$: empirical CDF;\\
+series: V1-32, V2-32, V3-32 at $k=20$ (150 auctions each)}
+\caption{Distribution of the per-function auction time at the default
+configuration.}
+\label{fig:eval-cdf}
+\end{figure}
+
+\begin{table}[t]
+\caption{Auction time at $k=20$, $d=6$, $|N|=3072$ (s; 150 auctions).}
+\label{tab:eval-latency}
+\centering\footnotesize
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Version & Median & IQR & p95 & p99 & CV \\
+\midrule
+V1-16 & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+V1-32 & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+V2-32 & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+V3-32 & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+V2-P & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cost model}
+We refine the per-function term of Eq.~(38) into
+\begin{equation}\label{eq:eval-model}
+\begin{aligned}
+T_{\mathsf{auc}} &= \underbrace{a_0 + k(a_1 + a_2 d)}_{T_{\mathsf{offer}}}
+ + (k-1)\underbrace{(b_0 + b_1 w)}_{T_{\mathsf{round}}}\\
+ &\quad + \underbrace{v_0 + v_1(k-1)}_{T_{\mathsf{verify}}}
+ + \underbrace{c_0 + c_1 k}_{T_{\mathsf{cert}}}.
+\end{aligned}
+\end{equation}
+Each phase is fitted on its own spans, for each version family and
+modulus size. A fit of the total alone cannot separate the $k$ and $k-1$
+terms, and the $d$ and $w$ terms are identifiable only because the sweeps
+of panels~(b) and~(c) vary them. For V2 at 3072 bits, the fit gives
+$b_0=\tbd{}$~s and $b_1=\tbd{}$~s/bit (95\% intervals \tbd{}), with
+$R^2\ge\tbd{}$ for every phase and a cross-validated MAPE of \tbd{}\%
+on the total. On the held-out $k=200$ run, the predicted time is \tbd{}~s and
+the measured time is \tbd{}~s. Section~\ref{sec:eval-rq10} uses
+the validated model to feed the chain-level simulator.
+
+% ---------------------------------------------------------------------
+\subsection{RQ3: Cost breakdown by primitive, phase and party}\label{sec:eval-rq3}
+
+\paragraph{Primitives and proofs}
+Table~\ref{tab:eval-micro} reports the building blocks at $|N|=2048$ and
+$3072$. They are exponentiations in $G$ and $G_T$, multi-exponentiation with
+$d+1$ bases, one pairing, the bounded discrete logarithm over
+$[0,B_{\mathsf{aff},r}]$ by baby-step giant-step (BSGS) with
+$2\lceil\sqrt{B_{\mathsf{aff},r}+1}\rceil$ group operations (\anBsgsOps{} at
+the defaults), and Pedersen commitments. The table also gives the generation
+time, verification time and size of every proof type. It extends
+Figs.~3--5 of the draft with sizes, with the input-binding proof, and with
+the key-validity proof.
+
+\begin{table*}[t]
+\caption{Primitive and proof costs on T1 (median of \tbd{1000} runs;
+single core).}
+\label{tab:eval-micro}
+\centering\footnotesize
+\begin{tabular}{@{}l l r r r r r r@{}}
+\toprule
+ & & \multicolumn{3}{c}{$|N|=2048$} & \multicolumn{3}{c}{$|N|=3072$} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Operation & Parameters & Gen (ms) & Verify (ms) & Size (B) & Gen (ms) & Verify (ms) & Size (B) \\
+\midrule
+Exponentiation in $G$ / $G_T$ & -- & \tbd{} & -- & -- & \tbd{} & -- & -- \\
+Multi-exp, $d+1$ bases & $d=6$ & \tbd{} & -- & -- & \tbd{} & -- & -- \\
+Pairing & -- & \draft{$\approx$130} & -- & -- & \draft{$\approx$400} & -- & -- \\
+Bounded DL (BSGS) & $B_{\mathsf{aff}}=\anBaff$ & \tbd{} & -- & -- & \tbd{} & -- & -- \\
+Pedersen commitment & -- & \tbd{} & -- & \tbd{} & \tbd{} & -- & \tbd{} \\
+BGN key generation & -- & \draft{$\approx$500} & -- & \tbd{} & \draft{$\approx$2000} & -- & \tbd{} \\
+Key-validity proof & $Q_r$ & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+Offer proof $\pi^{\mathsf{off}}$ & $d=6$, 16-bit & \tbd{} & \tbd{} & \tbd{} & \draft{$\approx$1400} & \draft{$\approx$1300} & \tbd{} \\
+Round-token proof $\pi^{\mathsf{tok}}$ & -- & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+Cross-key proof & -- & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+Input-binding proof $\pi^{\mathsf{in}}$ & -- & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+Winner proof $\chi$ & $w=32$ & \tbd{} & \tbd{} & \draft{45{,}170} & \tbd{} & \tbd{} & \tbd{} \\
+Final certificate & $k=20$ & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Where a round spends its time}
+Figure~\ref{fig:eval-phase} splits one round of V1-32, V2-32, V3-32 and
+the three ablations into the sub-phases of Section~5.2: token generation
+and verification, cross-key generation and verification, recomputation of
+$Y^{(t)}_{r,x}$ (pairings), extraction, input commitment and binding
+proof, comparison and receipt generation, and receipt verification by the
+auctioneer. The ablations isolate the affine layer. The draft measured
+V2-32 to be \draft{2.08$\times$} V1-32, about \draft{6.8}~s more per
+round. Of this difference, round tokens account for \tbd{}~s, cross-key
+proofs for \tbd{}~s and input binding for \tbd{}~s, and V3-32 saves
+\tbd{}~s per round relative to V2-32. Extraction is \tbd{}\% of a round
+at the default $B_{\mathsf{aff}}$, so the larger mask bounds of
+Section~\ref{sec:eval-rq9} remain affordable.
+
+\begin{figure}[t]
+\centering
+\plannedfig{4.0cm}{Horizontal stacked bars, one per version (V1-32,
+V2-32, V2/$-$tok, V2/$-$xk, V2/$-$in, V3-32);\\ segments: token gen/verify,
+cross-key gen/verify, pairings, extraction, input commit+proof,
+comparison+receipt, receipt verify;\\ $x$: time per round (s); critical
+path only}
+\caption{Time of one comparison round by sub-phase ($k=20$, $w=32$). The
+ablations attribute the cost of the affine layer.}
+\label{fig:eval-phase}
+\end{figure}
+
+\paragraph{Who pays}
+Table~\ref{tab:eval-party} reports CPU time, peak memory and traffic per
+role. Work is uneven among sellers, because a seller takes part in every
+round in which it is the incumbent. Under a uniformly random order with
+$k=20$, the best seller takes part in \anRoundsBest{} rounds on average
+and the worst in \anRoundsWorst{} (computed from the tournament
+structure). A seller of median rank takes part in
+\anRoundsMedianRank{}. The strongest domain therefore bears most of the
+comparison work. Under BKT every seller takes part in at most
+$\lceil\log_2 k\rceil=5$ rounds. We report the busy time on the critical
+path separately from total CPU time, because the two sellers of a round can
+generate their proofs in parallel (Section~7.4.2 of the draft).
+
+\begin{table}[t]
+\caption{Per-auction cost by role (V2-32, $k=20$, T2). Seller rows: mean
+over sellers, and the eventual winner.}
+\label{tab:eval-party}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+Role & CPU & RSS$_{\max}$ & Sent & Received \\
+ & (s) & (MB) & (KB) & (KB) \\
+\midrule
+Buyer (B) & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+Auctioneer (AUC) & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+Admission (Adm) & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+Seller (mean) & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+Seller (winner) & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{RQ4: Communication}\label{sec:eval-rq4}
+
+Table~\ref{tab:eval-msg} gives the size of every message type of
+Section~5.2 for $d\in\{6,20\}$ and $|N|\in\{2048,3072\}$, with its
+composition in group elements and proof bytes. This allows the sizes to be
+checked against the construction. Figure~\ref{fig:eval-comm} reports the
+bytes per party and per auction against $k$, separating distinct messages
+from delivered copies. For example, a receipt is delivered to three
+parties. In the draft, a V2-32 auction with $k=20$ carried \draft{861}~KB of
+distinct receipts (\draft{2{,}583}~KB delivered) and assumed $E\in[1.5,3.5]$
+round trips per round. We now count the sequential message flights on the
+critical path of a round directly: $E=\tbd{}$ for V2-32 and \tbd{} for
+V3-32. Under the bandwidth caps of Table~\ref{tab:eval-factors}, transfer
+time is \tbd{}\% of $T_{\mathsf{auc}}$ at 100~Mb/s and \tbd{}\% at
+10~Mb/s.
+
+\begin{table}[t]
+\caption{Message sizes (KB) at $|N|=3072$ unless noted. G: group
+elements (in $G$ or $G_T$); P: proof.}
+\label{tab:eval-msg}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l l r r r@{}}
+\toprule
+Message & Content & $d=6$ & $d=20$ & 2048-bit \\
+\midrule
+Offer & $d{+}1$ G + pk + P & \tbd{} & \tbd{} & \tbd{} \\
+Round token $\tau$ & 3 G + P & \tbd{} & -- & \tbd{} \\
+Cross-key msg. & 2 G + P & \tbd{} & -- & \tbd{} \\
+Input commitment & 1 + P & \tbd{} & -- & \tbd{} \\
+Receipt & digest + $\chi$ & \draft{45.32} & -- & \tbd{} \\
+Admission record & commitment & \tbd{} & -- & \tbd{} \\
+Final certificate & P & \tbd{} & -- & \tbd{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\plannedfig{3.6cm}{(a) $x$: $k$; $y$: KB per auction; series: buyer,
+auctioneer, seller (mean), seller (winner); solid: sent, dashed:
+received.\\[2pt] (b) $x$: $k$; $y$: total KB per auction; series: V1-16,
+V2-32, V3-32; distinct vs.\ delivered}
+\caption{Communication of one auction against $k$ (V2-32 unless noted).}
+\label{fig:eval-comm}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{RQ5: Wide-area deployment}\label{sec:eval-rq5}
+
+The draft measured network delay only on an earlier backend. Here the full
+protocol (V2-32) runs on T2 under emulated conditions and on T3 across
+regions. Figure~\ref{fig:eval-net}(a) shows
+$\Delta T_{\mathsf{RTT}}(k,\delta)=T_{\mathsf{auc}}(k,\delta)-T_{\mathsf{auc}}(k,0.3\,\mathrm{ms})$
+for $\delta\le200$~ms. A linear fit of $\Delta T_{\mathsf{RTT}}$ on
+$(k-1)\delta$ estimates the flights per round as $\hat E=\tbd{}$
+($R^2=\tbd{}$). This value should match the count of RQ4.
+Figure~\ref{fig:eval-net}(b) adds 10\% jitter and 0.1--1\% loss. Loss
+matters through TCP retransmission timeouts more than through RTT. The p99
+time grows by \tbd{}\% at 1\% loss, and \tbd{} auctions hit a participant
+timeout of \tbd{}~s. RQ8 reports these as false rejections. On T3, the
+measured time is \tbd{}~s, against the model's prediction of \tbd{}~s.
+
+\paragraph{Linear versus bracket}
+Table~\ref{tab:eval-netmodel} gives the network term of the two tournament
+shapes, using the draft's range $E\in[1.5,3.5]$. At $k=20$ and
+$\delta=100$~ms, a bracket cuts the sequential network time from
+2.85--6.65~s to 0.75--1.75~s. If the sellers of one level run their rounds
+in parallel, it also cuts the computation from $k-1=19$ round times to
+$\lceil\log_2 k\rceil=5$. Section~\ref{sec:eval-rq9} shows the price:
+a bracket discloses \anHoutBkt{} instead of \anHoutLin{} outcome bits at
+$k=20$. The measured BKT time is \tbd{}~s at $k=20$ and \tbd{}~s at
+$k=100$ on T2.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(a) $x$: $\delta\in\{0.3,1,10,50,100,200\}$ ms; $y$:
+$\Delta T_{\mathsf{RTT}}$ (s);\\ series: $k\in\{4,10,20,50\}$, V2-32 LIN;
+dotted: model $(k-1)\hat E\delta$}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(b) $x$: loss $\in\{0,0.1,1\}$\%; $y$: p50 and p99
+$T_{\mathsf{auc}}$ (s);\\ groups: jitter 0 / 10\% at $\delta=50$ ms;
+markers: T3 multi-region}
+\end{minipage}
+\caption{Full protocol (V2-32) over emulated and real wide-area networks.
+(a) Extra time over LAN against RTT. (b) Effect of jitter and loss on
+median and tail time.}
+\label{fig:eval-net}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Sequential network time per auction (s) for linear / bracket
+tournaments, $(k-1)E\delta$ and $\lceil\log_2 k\rceil E\delta$, with
+$E\in[1.5,3.5]$ flights per round. Model; replace $E$ by the
+measured $\hat E$.}
+\label{tab:eval-netmodel}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}r l l l l l@{}}
+\toprule
+$k$ & Shape & $\delta=1$ ms & 50 ms & 100 ms & 200 ms \\
+\midrule
+\evalrows{\evalroot generated/tab_network_model.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{RQ6: Throughput and resource efficiency}\label{sec:eval-rq6}
+
+\paragraph{Concurrency and throughput}
+An orchestrator runs auctions for many functions and requests at once.
+Figure~\ref{fig:eval-throughput}(a) increases the number of concurrent
+auctions $c$ that one auctioneer serves, with independent seller sets on
+T2. Throughput rises to \tbd{} auctions per hour at $c=\tbd{}$, after
+which the auctioneer's verification work saturates its \tbd{} cores and the
+p95 latency exceeds \tbd{}$\times$ the single-auction value. A seller that
+bids in $m$ auctions at once (one per function it can host) sees its round
+time grow by \tbd{}\% at $m=6$.
+
+\paragraph{Core scaling}
+Figure~\ref{fig:eval-throughput}(b) gives the speedup with
+$p\in\{1,\dots,16\}$ cores per party. Offer verification at the
+auctioneer is parallel across the $k$ offers, and pairings within a round
+are independent. These phases reach a speedup of \tbd{} at $p=8$. The
+sequential round chain limits the end-to-end speedup to \tbd{}.
+
+\paragraph{Heterogeneous hardware}
+With the seller role on T4, one round takes \tbd{}$\times$ longer than on
+T1, and one slow seller slows every round it joins. Table~\ref{tab:eval-resource}
+reports the per-role footprint on both platforms, the energy per auction
+from RAPL, and the cloud cost of one auction (instance price times busy
+time). The cost is \tbd{}~USD per function at $k=20$. This is small next
+to the hosting cost of a chain, which supports the batch-provisioning
+setting.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(a) $x$: concurrent auctions $c\in\{1,\dots,32\}$
+(log); $y$: auctions/hour;\\ second panel row: p95 latency (s) -- shown as
+small multiple, not a second axis}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(b) $x$: cores per party $p\in\{1,2,4,8,16\}$; $y$:
+speedup over $p=1$;\\ series: offer verification, one round, end to
+end; dotted: ideal}
+\end{minipage}
+\caption{Throughput and parallelism. (a) Auctioneer throughput and tail
+latency against concurrent auctions. (b) Speedup against cores per party.}
+\label{fig:eval-throughput}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Resource footprint per auction (V2-32, $k=20$).}
+\label{tab:eval-resource}
+\centering\footnotesize
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+ & \multicolumn{2}{c}{x86 (T1/T2)} & \multicolumn{2}{c}{ARM64 (T4)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Metric & Seller & AUC & Seller & AUC \\
+\midrule
+CPU time (s) & \tbd{} & \tbd{} & \tbd{} & -- \\
+Peak RSS (MB) & \tbd{} & \tbd{} & \tbd{} & -- \\
+GC pause p99 (ms) & \tbd{} & \tbd{} & \tbd{} & -- \\
+Energy (J) & \tbd{} & \tbd{} & \tbd{} & -- \\
+Cost (USD) & \tbd{} & \tbd{} & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{RQ7: Verifiability, setup and audit cost}\label{sec:eval-rq7}
+
+Table~\ref{tab:eval-verify} gathers the costs that the draft excluded from
+the auction time or reported only in part. These are the buyer's
+verification of the final certificate, the auctioneer's generation of the
+certificate, the receipt chain (\draft{14.69}~s and \draft{45.32}~KB per
+receipt at $k=20$ in the draft), key generation together with the
+key-validity proof and the public no-wrap check of Eq.~(31), and session
+setup. With one setup per session, as the security proof assumes, setup
+adds \tbd{}~s per auction. With setup shared over $10$--$1000$ auctions,
+the cost per auction falls in proportion (Fig.~5(b) of the draft), but
+this needs the joint-state analysis of Section~6.7. The audit state that
+an auctioneer keeps per completed auction (admission record, receipts,
+certificate) is \tbd{}~KB. At \tbd{100} requests per hour with $L=4$,
+this is \tbd{}~GB per month.
+
+\begin{table}[t]
+\caption{Verification and setup costs (V2-32, $|N|=3072$).}
+\label{tab:eval-verify}
+\centering\footnotesize
+\begin{tabular}{@{}l l r r@{}}
+\toprule
+Item & Party & $k=20$ & $k=100$ \\
+\midrule
+Receipt-chain verification (s) & AUC/B & \draft{14.69} & \tbd{} \\
+Final certificate generation (s) & AUC & \tbd{} & \tbd{} \\
+Final certificate verification (s) & B & \tbd{} & \tbd{} \\
+Final certificate size (KB) & -- & \tbd{} & \tbd{} \\
+Key gen.\ + validity proof (s) & seller & \tbd{} & -- \\
+Key-validity verification (s) & AUC & \tbd{} & \tbd{} \\
+Session setup (s) & all & \tbd{} & \tbd{} \\
+Audit state per auction (KB) & AUC & \tbd{} & \tbd{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{RQ8: Robustness against malicious and faulty behaviour}\label{sec:eval-rq8}
+
+\paragraph{Extended violation catalogue}
+Table~\ref{tab:eval-attacks} keeps the 17 classes of the draft (A01--A17)
+and adds thirteen classes that target the session layer, the admission
+authority, the buyer interface and resource exhaustion. For each class we
+inject \tbd{100} instances at random protocol positions and record
+whether the honest verifier rejects the run, whether the report names the
+responsible sender, the time to rejection, and the honest CPU time wasted
+before rejection.
+
+\begin{table*}[t]
+\caption{Violation classes. A01--A17 as in the draft; A18--A30 are new.
+DR: detection rate; AA: attribution accuracy (share of rejected runs that
+name exactly one responsible sender; ``--'' where no single sender can be
+blamed by design); TTR: median time to rejection; Waste: honest CPU time
+before rejection.}
+\label{tab:eval-attacks}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y l r r r r@{}}
+\toprule
+ID & Violation & Expected check & DR (\%) & AA (\%) & TTR (s) & Waste (s) \\
+\midrule
+A01--A06 & Key, setup and offer violations (draft) & key validity, $\pi^{\mathsf{off}}$ & \draft{100} & \draft{100} & \tbd{} & \tbd{} \\
+A07--A12 & Token, mask, input and result violations (draft) & $\pi^{\mathsf{tok}}$, cross-key, $\pi^{\mathsf{in}}$, $\chi$ & \draft{100} & \draft{100} & \tbd{} & \tbd{} \\
+A13--A15 & Collusive false winner, modified/wrong-pair receipt (draft) & receipt verification & \draft{100} & -- & \tbd{} & \tbd{} \\
+A16--A17 & Changed order, participant timeout (draft) & authorisation, $\mathcal{F}_{\mathsf{exec}}$ timeout & \draft{100} & \draft{100} & \tbd{} & \tbd{} \\
+\midrule
+A18 & Offer replayed from another session & session binding & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A19 & Full round transcript replayed into another session & context $\mathsf{ctx}_{r,t}$ & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A20 & Duplicated, reordered or truncated messages & phase/round checks & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A21 & Auctioneer sends different policies to different sellers & policy digest in offers & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A22 & Admission authority drops an accepted offer & acknowledgement vs.\ $|\mathcal{V}_r|$, $|\widehat{\mathcal{D}}_r|$ & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A23 & Order not derived from the beacon (control i) & certificate check of $\sigma_r$ & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A24 & Seller aborts selectively after a lost round & timeout, attribution & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A25 & Forged or altered final certificate to the buyer & certificate verification & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A26 & Second offer from an admitted seller & first-offer rule & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A27 & Commitment opened to a different value inside $\Pi_{\mathsf{cmp}}$ & opening check & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A28 & Malformed encodings (fuzzed) in every message type & decoders, group membership & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A29 & Flood of invalid offers before closing & offer verification & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+A30 & Delay just below the timeout in every round & -- (liveness only) & n/a & n/a & -- & \tbd{} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\paragraph{Benign faults}
+A verifier that rejects too eagerly harms honest domains. We run
+\tbd{1000} honest auctions under each fault profile: loss up to 1\%,
+jitter, clock skew of up to \tbd{2}~s between hosts, process restarts
+between rounds, and slow T4 sellers. We report the false-rejection rate
+(FRR) against the participant timeout (Fig.~\ref{fig:eval-robust}(a)).
+The timeout of \tbd{}~s gives FRR $=\tbd{0}$ under all profiles, while it
+detects A17 within \tbd{}~s.
+
+\paragraph{Fuzzing}
+Go's native fuzzer targets every decoder and verifier entry point. Over
+\tbd{24}~CPU-hours and \tbd{} executions, it reaches \tbd{}\% statement
+coverage of the verification code and finds \tbd{} panics, all
+\tbd{fixed}. Every crasher is kept as a regression test.
+
+\paragraph{Griefing and recovery}
+A malicious seller cannot change the winner, but it can make honest parties
+work for nothing. For A29 the auctioneer spends \tbd{}~ms to reject one
+invalid offer, which the attacker produces in \tbd{}~ms, so the griefing
+ratio is \tbd{}. Cheap pre-checks (group membership, size, session tag)
+before proof verification reduce it to \tbd{}.
+Figure~\ref{fig:eval-robust}(b) shows the completion time of a request
+when a fraction $f$ of the sellers aborts at a random round, and the
+aborted auction is rerun without the blamed sellers. At $f=10\%$ the
+median completion time is \tbd{}$\times$ the honest time.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(a) $x$: participant timeout (s); $y$: false-rejection
+rate of honest runs (\%, log);\\ series: fault profiles; vertical line:
+chosen timeout}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(b) $x$: corrupted sellers $f\in\{0,5,10,25,50\}$\%;
+$y$: request completion time / honest time;\\ series: abort at offer,
+round, receipt stage}
+\end{minipage}
+\caption{Robustness. (a) False rejections under benign faults against the
+timeout. (b) Completion time when a fraction of the sellers aborts and the
+auction is rerun.}
+\label{fig:eval-robust}
+\end{figure*}
+
+% ---------------------------------------------------------------------
+\subsection{RQ9: Leakage}\label{sec:eval-rq9}
+
+The leakage function of Eq.~(29) is permitted by Theorem~1, so it cannot be
+removed. It can be measured, however. Parts (a)--(d) depend only on the
+tournament structure and the mask distributions of Section~5.2. We compute
+them exactly or by Monte Carlo (2{,}000--40{,}000 trials, seed fixed in
+the artefact). Part (e) audits the prototype for leakage outside the model.
+
+\paragraph{(a) One auction, auctioneer's view}
+Table~\ref{tab:eval-leak-tour} and Fig.~\ref{fig:eval-leak-single} give
+the entropy of the disclosed outcomes, $H_{\mathsf{out}}$, for linear and
+bracket tournaments under a uniformly random order. They also give the
+share of seller pairs whose order follows from the outcomes by
+transitivity. For $k=20$, a linear tournament discloses \anHoutLin{} bits
+of the \anHrank{} bits of a full ranking, as Eq.~(27) predicts. This
+leaves \anResLin{} bits of residual ranking uncertainty and fixes the order
+of \anPairsLin\% of the pairs. A bracket discloses \anHoutBkt{} bits and
+fixes \anPairsBkt\% of the pairs. The gap widens with $k$: at $k=100$ the
+values are \anHoutLinHundred{} and \anHoutBktHundred{} bits. The two
+closed forms were checked against exhaustive enumeration of all $k!$
+orders for $k\le8$.
+
+\begin{table}[t]
+\caption{Outcome leakage of one auction (bits) under a random order, and
+sequential depth. Pairs: share of seller pairs whose order follows from
+the outcomes. Computed from the tournament structure.}
+\label{tab:eval-leak-tour}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r r r r r r r r@{}}
+\toprule
+$k$ & $\log_2 k!$ & \multicolumn{2}{c}{$H_{\mathsf{out}}$} & \multicolumn{2}{c}{Pairs (\%)} & \multicolumn{2}{c}{Depth} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+ & & LIN & BKT & LIN & BKT & LIN & BKT \\
+\midrule
+\evalrows{\evalroot generated/tab_tournament_leakage.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{\evalroot figures/fig_leak_single.pdf}
+\caption{Leakage of one auction to the auctioneer. (a) Entropy of the
+disclosed outcomes for linear and bracket tournaments, against the entropy
+of a full ranking. (b) Share of seller pairs whose order follows from the
+outcomes.}
+\label{fig:eval-leak-single}
+\end{figure*}
+
+\paragraph{(b) Repeated auctions, auctioneer's view}
+When the same $k=20$ domains meet again with unchanged scores, the
+auctioneer accumulates order information (Fig.~\ref{fig:eval-leak-repeated}).
+With a fresh beacon-derived order per auction (control~(i)), it knows
+\anRepBeaconOne\% of the pairs after one auction, \anRepBeaconFive\% after
+five and \anRepBeaconTen\% after ten. It knows the exact top three after a
+median of \anRepBeaconTopQ{} auctions, 90\% of the pairs after
+\anRepBeaconNinety{}, and the full ranking after a median of
+\anRepBeaconFull{} (\anRepBeaconFullFrac\% of runs finish within
+\anRepMmax{} auctions). Pairs of adjacent low-ranked domains are resolved
+last, because they meet only when both come early in the order. If a
+corrupted admission authority chooses the order adaptively (here, a random
+ascending extension of the known order), it knows \anRepAdaptFive\% of
+the pairs after five auctions, 90\% after \anRepAdaptNinety{}, and the full
+ranking after a median of \anRepAdaptFull. The information-theoretic minimum is
+$\lceil\log_2(k!)/(k-1)\rceil=\anRepLower$ auctions. Control~(i) therefore
+slows the recovery of the full ranking by more than an order of magnitude,
+but it slows the identification of the top three only from \anRepAdaptTopQ{} to
+\anRepBeaconTopQ{} auctions. The comparison
+budget of control~(ii) can be read off the beacon curve. For example, a
+budget of \tbd{5} meetings of the same set per policy epoch caps the
+auctioneer at \anRepBeaconFive\% of the pairs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{\evalroot figures/fig_leak_repeated.pdf}
+\caption{Order information accumulated by the auctioneer over repeated
+auctions with the same $k=20$ domains, under a beacon-derived order and
+under an order chosen by a corrupted admission authority.}
+\label{fig:eval-leak-repeated}
+\end{figure}
+
+\paragraph{(c) Corrupted sellers recovering an honest score}
+Section~5.4 notes that a corrupted seller recovers an honest score in
+$\lceil\log_2(B_r+1)\rceil=10$ meetings at $B_r=1000$. We simulate the
+attack under a beacon order. The corrupted sellers commit to probe values
+that split the remaining interval, and each meeting with the target
+narrows it. Figure~\ref{fig:eval-binsearch} shows how many auctions this
+takes, against the target's rank among the honest domains. The best
+domain is exposed: one corrupted seller recovers its score in a median of
+\anBsTopOne{} auctions, and three colluding sellers in \anBsTopThree. A
+mid-ranked domain (rank 10) needs \anBsMidOne{} auctions and the lowest
+needs \anBsLowOne, because low-ranked domains rarely hold the incumbent
+position. Control~(i) thus protects weak domains but not the market leader,
+whose score is the most commercially sensitive. For the leader, the
+comparison budget of control~(ii) is the effective defence. A budget of
+$C$ meetings per pair per epoch leaves an interval of width
+$(B_r+1)/2^{C}$. Coarse scores (control iii) reduce the number of meetings
+needed, from 10 to 8 at $B_r=255$, and at the same time cost fidelity
+(Table~\ref{tab:eval-fidelity}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{\evalroot figures/fig_binsearch.pdf}
+\caption{Auctions until corrupted sellers recover an honest domain's score
+by adaptive probing ($k=20$, beacon order, median of 150 runs), against the
+target's rank. Horizontal line: meetings needed under an adversarial
+order.}
+\label{fig:eval-binsearch}
+\end{figure}
+
+\paragraph{(d) Affine layer against an observing backend}
+Section~5.3 argues that the affine layer limits what a comparison backend
+learns if it observes its inputs, as the semi-trusted comparator of
+PPAS~[9] would. We quantify this. With $S$ uniform on $[0,B_r]$
+and the mask distributions of Section~5.2 step~3 ($\alpha$ uniform on
+$\{1,\dots,A_{\max}\}$, $\beta$ uniform on $\{0,\dots,E_{\max}\}$),
+Table~\ref{tab:eval-affine} and Fig.~\ref{fig:eval-affine} give the exact
+Shannon leakage $I(S;v)$ and the min-entropy leakage $\mathcal{L}_\infty$
+of one input $v=\mu S+\eta$, and the leakage $I(D;\Delta v)$ of the
+difference $D=S_i-S_j$ when the backend sees both inputs. At the defaults
+$A_{\max}=E_{\max}=8$ and $B_r=1000$, one input reveals \anAffShannon{} of
+the \anAffPrior{} bits of $S$ (min-entropy: \anAffMin{} bits). Both inputs
+together reveal \anDiffMI{} of the \anDiffHD{} bits of the difference. The
+affine layer is therefore a modest second line of defence, not a
+confidentiality mechanism, which is consistent with Section~5.3. Raising
+the bounds to 32 lowers the single-input leakage to
+\anAffShannonThirtyTwo{} bits. It raises the minimum width from \anWbits{}
+to \anWbitsThirtyTwo{} bits, which the default $w=32$ already covers
+(Fig.~\ref{fig:eval-affine}(b)), and the extraction work from
+\anBsgsOps{} to \anBsgsThirtyTwo{} group operations, which is negligible
+beside one pairing.
+
+\begin{table}[t]
+\caption{What an observing comparison backend learns ($B_r=1000$, prior
+entropy \anAffPrior{} bits; difference prior \anDiffHD{} bits). BSGS: group
+operations for extraction. Exact computation.}
+\label{tab:eval-affine}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r r r r r r r@{}}
+\toprule
+$A_{\max}{=}E_{\max}$ & $B_{\mathsf{aff}}$ & $w_{\min}$ & BSGS & $I(S;v)$ & $\mathcal{L}_\infty$ & $I(D;\Delta v)$ \\
+\midrule
+\evalrows{\evalroot generated/tab_affine.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{\evalroot figures/fig_affine.pdf}
+\caption{Affine layer against a backend that observes its inputs. (a)
+Leakage of one score from one masked input against the mask bound. (b)
+Comparison width needed to avoid wraparound.}
+\label{fig:eval-affine}
+\end{figure*}
+
+\paragraph{(e) Leakage outside the model}
+Theorem~1 treats message lengths as public and excludes data-dependent
+timing. We audit both on the prototype. (1)~\emph{Lengths}: for every
+message type, we compare its size across \tbd{10\,000} runs with random
+inputs. Any variation that depends on the input is a leak. We find
+\tbd{none} after padding. (2)~\emph{Timing}: both sellers of a round
+know $\mu_{r,t}$ and $\eta_{r,t}$, so a seller who can infer its
+opponent's extracted value $v^{(t)}_{r,x}$ learns $S_{r,x}$ directly.
+Under the default masks the correlation between $S$ and $v$ is
+\anCorrSV. If extraction stops as soon as it finds the discrete logarithm,
+the time at which the opponent's input commitment arrives depends on $v$.
+We measure the mutual information between that arrival time (at the
+opponent and at the auctioneer) and $S$, with a $k$-nearest-neighbour
+estimator over \tbd{5000} rounds. It is \tbd{} bits for early-exit BSGS
+and \tbd{} bits for a constant-time variant that always completes all
+\anBsgsOps{} steps and pads the reply to a fixed time slot. The
+constant-time variant costs \tbd{}~ms per round. (3)~\emph{Distinguisher}:
+we generate transcripts from pairs of input distributions that induce the
+same leakage (Corollary~1), and train a gradient-boosted classifier on
+message sizes, timings and public fields to tell them apart. It reaches
+an AUC of \tbd{0.50} (95\% CI \tbd{}). This is a sanity check of the
+implementation, not a security proof.
+
+% ---------------------------------------------------------------------
+\subsection{RQ10: Chain-level outcomes}\label{sec:eval-rq10}
+
+\paragraph{Simulator}
+We extend the Python model of the draft in four ways. First, it uses
+realistic topologies: Waxman graphs with 50, 100 and 200 domains, and
+\tbd{two} research-network topologies from the Internet Topology Zoo, with
+link latency of 0.005~ms per km of great-circle distance. Second, requests
+arrive by a Poisson process with rate $\lambda$ and hold resources for an
+exponential time. Chains of length $L$ are drawn from a catalogue of
+\tbd{eight} functions, each with CPU, memory and bandwidth demands. Third,
+each domain has finite capacity, so concurrent requests contend and a
+reservation can fail. Fourth, decision times come from the validated cost
+model of RQ2 (Eq.~\ref{eq:eval-model}) and the measured network term of
+RQ5, not from a constant. Reported QoS is noisy: a domain's delivered
+latency and availability differ from its offer by \tbd{$\pm5\%$}, and a
+fraction \tbd{5\%} of domains overstate their QoS by \tbd{20\%}, so that
+SLA accountability (Section~5.5) can be measured.
+
+\paragraph{Strategies and baselines}
+We compare M0 (independent auctions with fallback), M1 (eligibility
+filtering) and M2 (sequential conditioning) with rerun budget $R$. The
+baselines are \textsc{Opt}, a centralised plaintext ILP that knows every
+offer and gives an upper bound on utility; \textsc{Greedy}, the same
+per-function rule in plaintext; \textsc{TTP}, PPAS-style resource discovery
+with a trusted comparator; and \textsc{Rand}, a feasible random
+placement. \textsc{Greedy} returns the same allocation as OPERA, so the
+gap between OPERA and \textsc{Greedy} is pure decision time. The gap
+between \textsc{Greedy} and \textsc{Opt} is the price of per-function
+allocation, and the sum of the two gaps is the price of privacy (PoP).
+
+\paragraph{Results}
+Figure~\ref{fig:eval-chain} and Table~\ref{tab:eval-chain} report the
+results against load and chain length. At \tbd{70\%} load and $L=4$, M2
+accepts \tbd{}\% of requests against \tbd{}\% for M0, at a median decision
+time of \tbd{}~s against \tbd{}~s. The draft found the same ordering
+without contention (\draft{95.7\%} vs.\ \draft{27.1\%} completion at $L=6$).
+The PoP is \tbd{}\% of \textsc{Opt}'s utility, of which \tbd{} points come
+from per-function allocation. Each accepted request discloses \tbd{}
+outcome bits under M2 against \tbd{} under M0. SLA monitoring identifies
+\tbd{}\% of overstating winners within \tbd{} deployments when the buyer
+opens the winner's committed attributes.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(a) $x$: offered load (fraction of saturation); $y$:
+acceptance ratio (\%);\\ series: M0, M1, M2 ($R=1$), \textsc{Opt},
+\textsc{Greedy}, \textsc{TTP}, \textsc{Rand}; band: 95\% CI over seeds}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\plannedfig{3.4cm}{(b) $x$: chain length $L\in\{2,3,4,6,8\}$; $y$:
+median decision time (s, log);\\ series: M0, M1, M2 ($R=1$), with
+p95 whiskers; reference: one auction}
+\end{minipage}
+\caption{Chain-level outcomes on the Waxman-50 topology. (a) Acceptance
+ratio against load. (b) Decision time against chain length.}
+\label{fig:eval-chain}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Chain-level summary at \tbd{70\%} load, $L=4$, $k\approx\tbd{10}$
+candidates per function (mean over \tbd{5} seeds of \tbd{2000} requests).}
+\label{tab:eval-chain}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Strategy & AR (\%) & Reruns & $T_{\mathsf{dec}}$ (s) & Bits & PoP (\%) \\
+\midrule
+M0 & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+M1 & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+M2 & \tbd{} & \tbd{} & \tbd{} & \tbd{} & \tbd{} \\
+\textsc{Greedy} & \tbd{} & \tbd{} & \tbd{} & -- & \tbd{} \\
+\textsc{TTP} & \tbd{} & \tbd{} & \tbd{} & -- & \tbd{} \\
+\textsc{Opt} & \tbd{} & -- & \tbd{} & -- & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{RQ11: Comparison with alternative designs}\label{sec:eval-rq11}
+
+The draft placed reported numbers from other systems side by side
+(Fig.~10). Those numbers differ in hardware, security level and trust
+model, so they support no conclusion. We therefore run every baseline on
+T2, at 128-bit security, for the same task: the argmax of $k$ weighted
+scores with $d=6$, $k\in\{4,10,20,50\}$, on LAN and at $\delta=50$~ms.
+The baselines are plaintext (V0); \textsc{TTP} (PPAS); MP-SPDZ argmax
+among the $k$ sellers, with semi-honest and malicious protocols;
+two-server 2PC (ABY or MOTION) with non-colluding servers; and threshold
+FHE (Lattigo BFV with a $t$-of-$k$ key). Table~\ref{tab:eval-baselines}
+reports time, bytes and rounds next to the trust assumptions and the
+disclosed information. Only OPERA gives the buyer a verifiable receipt
+chain without a trusted or non-colluding party. Its cost relative to the
+cheapest alternative with a comparable trust model is \tbd{}$\times$ in
+time and \tbd{}$\times$ in bytes at $k=20$.
+
+\begin{table*}[t]
+\caption{Same-testbed comparison (T2, 128-bit security, $d=6$, $k=20$).
+Trust and disclosure columns follow Table~1.}
+\label{tab:eval-baselines}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l r r r r Y Y@{}}
+\toprule
+System & LAN (s) & WAN 50 ms (s) & Bytes (MB) & Rounds & Trust for bid privacy & Disclosed beyond the winner \\
+\midrule
+Plaintext (V0) & \tbd{} & \tbd{} & \tbd{} & \tbd{} & auctioneer sees all & everything \\
+PPAS (TTP) & \tbd{} & \tbd{} & \tbd{} & \tbd{} & trusted comparator & masked values to TTP \\
+MP-SPDZ, semi-honest & \tbd{} & \tbd{} & \tbd{} & \tbd{} & honest or dishonest majority (protocol choice) & nothing \\
+MP-SPDZ, malicious & \tbd{} & \tbd{} & \tbd{} & \tbd{} & as above, malicious & nothing \\
+2PC (ABY/MOTION) & \tbd{} & \tbd{} & \tbd{} & \tbd{} & two non-colluding servers & nothing \\
+Threshold FHE (Lattigo) & \tbd{} & \tbd{} & \tbd{} & \tbd{} & threshold of key holders & nothing \\
+OPERA V2-32 & \tbd{} & \tbd{} & \tbd{} & \tbd{} & per-domain keys + $\mathcal{F}^{\mathsf{bind}}_{\mathsf{cmp}}$ & $k-1$ outcomes (\anHoutLin{} bits) \\
+OPERA V3-32 & \tbd{} & \tbd{} & \tbd{} & \tbd{} & per-domain keys + fully secure $\Pi_{\mathsf{cmp}}$ & $k-1$ outcomes \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ---------------------------------------------------------------------
+\subsection{Design space and configuration guidance}\label{sec:eval-design}
+
+The results expose four trade-offs. Tournament shape trades latency for
+leakage. Score resolution trades fidelity for per-target leakage. Mask
+bounds trade comparison width for backend leakage. Setup sharing trades
+cost for a stronger security assumption. Table~\ref{tab:eval-profiles}
+combines them into three profiles. The leakage and fidelity columns follow
+from RQ1 and RQ9, and the latency column must be filled with measured
+values.
+
+\begin{table*}[t]
+\caption{Configuration profiles at $k=20$. Bits: outcome entropy per
+auction; meetings: binary-search meetings to recover one score; backend:
+$I(S;v)$ of one input.}
+\label{tab:eval-profiles}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y r r r r r r@{}}
+\toprule
+Profile & Setting & Depth & Bits & Meetings & Backend (bits) & Disagree (\%) & $T_{\mathsf{auc}}$ (s) \\
+\midrule
+Fast & BKT, $B_r=255$, $A_{\max}=E_{\max}=8$, $w=16$ & 5 & \anHoutBkt & 8 & \anAffShannonFast & \anFidFast & \tbd{} \\
+Default & LIN, $B_r=1000$, $A_{\max}=E_{\max}=8$, $w=32$ & 19 & \anHoutLin & 10 & \anAffShannon & \anFidDefault & \tbd{} \\
+Private & LIN, beacon order, budget $C=\tbd{4}$, $B_r=255$, $A_{\max}=E_{\max}=32$, $w=32$ & 19 & \anHoutLin & $\min(8,C)$ & \anAffShannonPrivate & \anFidFast & \tbd{} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ---------------------------------------------------------------------
+\subsection{Threats to validity}\label{sec:eval-validity}
+
+\emph{Internal.} The measurements come from one implementation. We guard
+against measurement artefacts with pinned cores, an instrumentation
+overhead check, drift checks with a reference benchmark, randomised
+configuration order and restarts with fresh keys. Ablations replace
+components with ideal stubs, which may move work, such as memory
+allocation, between phases. We therefore compare per-round totals as well
+as sub-phases. \emph{External.} Emulated WAN conditions and synthetic
+workloads may not reflect operator networks. The multi-region testbed,
+the trace-derived workload and the real topologies reduce, but do not
+remove, this gap. The comparison backend is measured through the cost of
+its receipt proof, not as the distributed protocol of Section~6.3
+(limitation L1). \emph{Construct.} Shannon entropy measures average-case
+leakage. We therefore also report min-entropy (worst-case guessing) and
+the attack-based metric $N_{\mathsf{rec}}$, which reflects what an
+adversary achieves rather than what is possible in principle.
+\emph{Conclusion.} Every comparison reports intervals and effect sizes, and
+the claims of the summary below are restricted to differences whose
+intervals exclude zero.
+
+% ---------------------------------------------------------------------
+\subsection{Summary and limitations}\label{sec:eval-summary}
+
+\emph{Summary.} The prototype returned the reference winner in all
+\tbd{} tests, including random policies and metamorphic relations, and
+rejected all \tbd{30} violation classes with \tbd{0} false rejections
+under benign faults. A 20-domain auction takes \tbd{}~s end to end,
+including receipt-chain and certificate verification, and grows by
+\tbd{}~s per domain. The affine layer accounts for \tbd{}\% of this
+time, and the direct-score variant saves \tbd{}\%. On a WAN at 100~ms
+RTT, the network adds \tbd{}~s, and a bracket reduces this term by
+$(k-1)/\lceil\log_2k\rceil\approx3.8\times$ at the price of \anHoutBkt{}
+instead of \anHoutLin{} disclosed bits. The leakage analysis shows that
+control~(i) protects low-ranked domains but not the leader, whose score
+falls to \anBsTopOne{} auctions of probing unless control~(ii) bounds the
+meetings. It also shows that the affine layer hides only
+$\approx$\anAffResidual{} of \anAffPrior{} bits from an observing backend.
+
+\emph{Limitations.} L1--L4 of the draft remain, with two changes. L2 is
+narrowed: the chain-level study now includes contention, capacity and SLA
+noise, but on simulated rather than operator networks. L4 is narrowed: the
+prime-order backend is now measured with the full V2 logic, but it remains
+outside the security analysis. One limitation is new. L5: the timing
+audit covers the comparison phase only, and a full side-channel analysis of
+the BGN and proof code is left to future work.

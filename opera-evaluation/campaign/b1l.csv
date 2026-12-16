@@ -1,0 +1,14 @@
+config_id,exp,rq,priority,testbed,version,tournament,k,d,w,modulus_bits,B_r,A_max,workload,rtt_ms,jitter_pct,loss_pct,bw_mbps,cores,concurrent,seller_hw,f_malicious_pct,violation,auctions_per_restart,restarts,metrics,output,est_s_per_auction,est_cpu_hours,notes
+C1.4-V1-32,E1.4,,P1,T1,V1-32,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1,1,,,0,0,"k in {0,1,2}, S=0, S=B_r, x=M, all-equal, w=w_min and w_min-1"
+C1.4-V2-32,E1.4,,P1,T1,V2-32,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1,1,,,0,0,"k in {0,1,2}, S=0, S=B_r, x=M, all-equal, w=w_min and w_min-1"
+C1.4-V3-32,E1.4,,P1,T1,V3-32,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,1,1,,,0,0,"k in {0,1,2}, S=0, S=B_r, x=M, all-equal, w=w_min and w_min-1"
+C1.1-V1-32-k2-b1024,E1.1,,P1,T1,V1-32,LIN,2,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys
+C1.1-V1-32-k4-b1024,E1.1,,P1,T1,V1-32,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys
+C1.1-V1-32-k10-b1024,E1.1,,P1,T1,V1-32,LIN,10,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys
+C1.1-V2-32-k2-b1024,E1.1,,P1,T1,V2-32,LIN,2,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys
+C1.1-V2-32-k4-b1024,E1.1,,P1,T1,V2-32,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys
+C1.1-V2-32-k10-b1024,E1.1,,P1,T1,V2-32,LIN,10,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys
+C1.1-V3-32-k2-b1024,E1.1,,P1,T1,V3-32,LIN,2,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys
+C1.1-V3-32-k4-b1024,E1.1,,P1,T1,V3-32,LIN,4,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys
+C1.1-V3-32-k10-b1024,E1.1,,P1,T1,V3-32,LIN,10,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys
+C1.1-V2-32-BKT-k10-b1024,E1.1,,P1,T1,V2-32,BKT,10,6,32,1024,1000,8,uniform,0.3,0,0,10000,2,1,x86,0,,30,1,,,0,0,full proofs at 1024-bit keys

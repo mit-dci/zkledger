@@ -1,0 +1,21 @@
+{
+ "auction.admission": 5.6e-05,
+ "auction.cert": 0.000134,
+ "auction.verify": 0.026418,
+ "cert.verify": 0.000552,
+ "offer.gen": 2.095867,
+ "offer.verify": 5.650576,
+ "round.commit": 5.8e-05,
+ "round.compare": 0.000105,
+ "round.crosskey_gen": 0.096646,
+ "round.crosskey_verify": 0.231415,
+ "round.extract": 0.012915,
+ "round.inproof_gen": 0.030404,
+ "round.inproof_verify": 0.619878,
+ "round.pairing": 0.541474,
+ "round.receipt_gen": 0.004485,
+ "round.receipt_verify": 0.005557,
+ "round.token_gen": 0.442438,
+ "round.token_verify": 1.287764,
+ "seller.admission_check": 0.000153
+}
